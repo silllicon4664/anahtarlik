@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anahtarlık uygulaması</title>
+<meta name="description" content="Dijital anahtarlığın Android uygulamasını indir.">
+<meta name="theme-color" content="#f6eee3">
+<style>
+  :root {
+    --zemin: #f6eee3;
+    --kart: #fffaf3;
+    --yazi: #3a2a20;
+    --soluk: #6b5446;
+    --cizgi: #e6d7c4;
+    --vurgu: #b8501f;
+    --vurgu-yazi: #ffffff;
+    --vurgu-bas: #9a4218;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #1f1813;
+      --kart: #2a211b;
+      --yazi: #f3e6d6;
+      --soluk: #c2ab95;
+      --cizgi: #3d3027;
+      --vurgu: #c25a26;
+      --vurgu-yazi: #ffffff;
+      --vurgu-bas: #a84c1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--zemin);
+    color: var(--yazi);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 40px 20px 32px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .giris { color: var(--soluk); margin: 0 0 28px; }
+  .indir {
+    display: block;
+    text-align: center;
+    background: var(--vurgu);
+    color: var(--vurgu-yazi);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 19px;
+    padding: 18px 20px;
+    border-radius: 14px;
+  }
+  .indir:active { background: var(--vurgu-bas); }
+  .bilgi { font-size: 15px; color: var(--soluk); text-align: center; margin: 10px 0 0; }
+  .guven {
+    font-size: 15px;
+    margin: 18px 0 28px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--vurgu);
+    background: var(--kart);
+    border-radius: 0 10px 10px 0;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 14px;
+  }
+  li { padding: 16px 18px 16px 56px; position: relative; }
+  li + li { border-top: 1px solid var(--cizgi); }
+  li::before {
+    counter-increment: adim;
+    content: counter(adim);
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--vurgu);
+    color: var(--vurgu);
+    font-weight: 700;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+  }
+  ol { counter-reset: adim; }
+  li b { display: block; }
+  li span { color: var(--soluk); font-size: 15px; }
+  footer { margin-top: 28px; font-size: 14px; color: var(--soluk); text-align: center; }
+  footer code { font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hediyeni telefonuna bağla</h1>
+  <p class="giris">Anahtarlığa fotoğraf ve video göndermek için bu uygulama lazım. Bir kez kurman yeter.</p>
+
+  <a class="indir" href="https://github.com/silllicon4664/anahtarlik/releases/latest/download/Anahtarlik.apk">Uygulamayı indir</a>
+  <p class="bilgi">Android · 56 MB · Wi-Fi'dayken indirmen iyi olur · sürüm 3.0<br>iPhone sürümü şimdilik yok.</p>
+
+  <p class="guven">Uygulama Play Store'da değil, anahtarlığı hazırlayan kişi yaptı. Bu yüzden Android kurarken uyarı gösterebilir; bu normal.</p>
+
+  <ol>
+    <li><b>İnen dosyayı aç</b><span>İndirme bitince çıkan bildirime dokun ya da İndirilenler klasöründen “Anahtarlik.apk”yı aç.</span></li>
+    <li><b>Yüklemeye izin ver</b><span>“Bu kaynaktan yüklemeye izin verilmiyor” derse: Ayarlar → tarayıcın için “Bu kaynaktan izin ver”i aç → geri dön → Yükle. Play Protect sorarsa “Yine de yükle”.</span></li>
+    <li><b>Anahtarlığa bağlan</b><span>Uygulamayı aç; anahtarlığın ekranındaki Wi-Fi QR’ını okut ya da ağ adını seç, ekrandaki kodu gir.</span></li>
+  </ol>
+
+  <footer>Dosyanın SHA-256 özeti:<br><code>412d51cf19ddcf72afa3e01b0d2ab3cc6d225b85d3bdd01f980661873349b237</code></footer>
+</main>
+</body>
+</html>
