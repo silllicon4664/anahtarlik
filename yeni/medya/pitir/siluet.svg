@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pitir, renkli duz siluet. 100x100 birim; olculer maskot.md "Oranlar" tablosuyla ayni (pitir.dart'tan). -->
+<!-- Pitir, renkli duz siluet. 100x100 birim; olculer maskot.md "Oranlar" tablosuyla ayni (pitir.dart'tan).
+     01.12.2026: onde uc nokta kalkti, sag kenara iki yan tus geldi (kullanici karari). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
   <!-- ayaklar -->
   <rect x="29.1" y="85.5" width="13" height="6" rx="3" fill="#2B1526"/>
@@ -7,9 +8,12 @@
   <!-- anten = kordon kulagi / anahtarlik halkasi -->
   <circle cx="36.8" cy="13.5" r="4.5" fill="none" stroke="#FFD45A" stroke-width="2.4"/>
   <rect x="31.8" y="16.2" width="10" height="4.5" rx="2" fill="#E5791F"/>
+  <!-- iki yan tus (sag kenar): ustteki sonraki, alttaki sec -->
+  <rect x="78.6" y="29.8" width="4" height="10" rx="1.4" fill="#C96412"/>
+  <rect x="78.6" y="48" width="4" height="10" rx="1.4" fill="#C96412"/>
   <!-- kollar -->
-  <rect x="15.3" y="48.5" width="7" height="13" rx="3.5" fill="#E5791F"/>
-  <rect x="77.7" y="48.5" width="7" height="13" rx="3.5" fill="#E5791F"/>
+  <rect x="15.3" y="60.5" width="7" height="13" rx="3.5" fill="#E5791F"/>
+  <rect x="77.7" y="60.5" width="7" height="13" rx="3.5" fill="#E5791F"/>
   <!-- govde = Kipir'in kendisi -->
   <rect x="20" y="18" width="60" height="70" rx="14" fill="#FF9A3D"/>
   <!-- ekran = yuz -->
@@ -20,8 +24,4 @@
   <ellipse cx="32.8" cy="56.2" rx="2.6" ry="1.6" fill="#FF8E7A" opacity="0.8"/>
   <ellipse cx="67.2" cy="56.2" rx="2.6" ry="1.6" fill="#FF8E7A" opacity="0.8"/>
   <path d="M47.5 58.6 Q50 60.8 52.5 58.6" fill="none" stroke="#FFF1DA" stroke-width="1.2" stroke-linecap="round"/>
-  <!-- uc tus -->
-  <circle cx="38" cy="81.5" r="1.8" fill="#FFF1DA"/>
-  <circle cx="50" cy="81.5" r="2.2" fill="#FFF1DA"/>
-  <circle cx="62" cy="81.5" r="1.8" fill="#FFF1DA"/>
 </svg>
