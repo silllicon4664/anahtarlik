@@ -4,11 +4,15 @@ interface Props { saydam?: boolean; gizli?: boolean }
 const { saydam = false, gizli = false } = Astro.props;
 const yol = Astro.url.pathname;
 const menu = [
-  { ad: 'Keşfet', yol: '/kesfet' },
-  ...(sayfaVar('/atolye') ? [{ ad: 'Atölye', yol: '/atolye' }] : []),
-  { ad: 'Topluluk', yol: '/topluluk' },
-  { ad: 'Yardım', yol: '/yardim' },
+  { ad: 'Oyunlar', yol: '/oyunlar' },
+  { ad: 'Kütüphanem', yol: '/kutuphanem' },
 ];
+const topluluk = [
+  { ad: 'Ana Sayfa', yol: '/topluluk' },
+  { ad: 'Tartışmalar', yol: '/tartismalar' },
+  { ad: 'Atölye', yol: '/atolye' },
+  { ad: 'Yayınlar', yol: '/yayinlar' },
+].filter((m) => sayfaVar(m.yol));
 const aktif = (y: string) => yol.startsWith(u(y));
 ---
 <header class:list={['ust', { saydam }]}>
@@ -19,8 +23,13 @@ const aktif = (y: string) => yol.startsWith(u(y));
     </a>
     {!gizli && (
       <nav aria-label="Ana menü">
-        {menu.map((m) => <a href={u(m.yol)} aria-current={aktif(m.yol) ? 'page' : undefined}>{m.ad}</a>)}
-        <a class="paylas" href={u(sayfaVar('/atolye/yukle') ? '/atolye/yukle' : '/paylas')} aria-current={aktif('/paylas') ? 'page' : undefined}>Paylaş</a>
+        {menu.filter((m) => sayfaVar(m.yol)).map((m) => <a href={u(m.yol)} aria-current={aktif(m.yol) ? 'page' : undefined}>{m.ad}</a>)}
+        <div class="acilir">
+          <a href={u('/topluluk')} aria-current={topluluk.some((m) => aktif(m.yol)) ? 'page' : undefined} aria-haspopup="true">Topluluk</a>
+          <div class="alt-menu">{topluluk.map((m) => <a href={u(m.yol)}>{m.ad}</a>)}</div>
+        </div>
+        <a href={u('/yardim')} aria-current={aktif('/yardim') ? 'page' : undefined}>Yardım</a>
+        <a class="paylas" href={u(sayfaVar('/giris') ? '/giris' : '/paylas')}>Katıl</a>
       </nav>
     )}
   </div>
@@ -36,7 +45,14 @@ const aktif = (y: string) => yol.startsWith(u(y));
   nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
   nav a { text-decoration: none; font: 550 17px/1 var(--baslik); padding: 11px 14px; border-radius: var(--r1); transition: background-color 0.2s; }
   nav a:hover, nav a[aria-current] { background: rgb(43 20 32 / 0.08); }
-  nav a.paylas { box-shadow: inset 0 0 0 2px var(--murekkep); margin-left: 6px; }
+  nav a.paylas { background: var(--murekkep); color: var(--kagit); margin-left: 6px; padding: 12px 20px; }
+  nav a.paylas:hover { background: var(--erik); }
+  .acilir { position: relative; }
+  .alt-menu { position: absolute; top: 100%; left: 0; min-width: 180px; padding: 8px; border-radius: 16px; background: var(--kagit);
+    box-shadow: 0 18px 40px -18px rgb(59 21 48 / 0.5); display: grid; opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity 0.2s, transform 0.25s var(--yay), visibility 0.2s; z-index: 30; }
+  .acilir:hover .alt-menu, .acilir:focus-within .alt-menu { opacity: 1; visibility: visible; transform: none; }
+  .alt-menu a { padding: 10px 12px; border-radius: 10px; }
   @media (max-width: 640px) {
     .ic { height: auto; padding-top: 14px; padding-bottom: 10px; flex-wrap: wrap; }
     nav { margin: 0 -10px; width: calc(100% + 20px); overflow-x: auto; scrollbar-width: none; }

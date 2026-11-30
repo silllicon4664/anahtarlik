@@ -1,0 +1,21 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Yayınlar" aciklama="Kıpır'dan duyurular, sürüm notları ve geliştirici günlüğü." zemin="krem">
+  <main class="sayfa"><div class="kap metin">
+    <h1>Yayınlar</h1>
+    <p class="giris">Duyurular, sürüm notları ve geliştirici günlüğü.</p>
+    <article class="yazi">
+      <p class="guncel">1 Aralık 2026</p>
+      <h2>Kıpır'ın yeni hali yolda</h2>
+      <p>Anahtarlık olarak başlayan proje artık Kıpır. Yeni sürümde 240x280 ekran, ince bir gövde ve kordonla bilekte saat olma özelliği var. Oyun için gövde yukarı kayıyor, altından yön tuşu ve A/B çıkıyor; kızak raydan ayrılmadığı için kaybolmuyor.</p>
+      <p>Cihazın içinde Pıtır yaşıyor: acıkan, uyuyan, sevinen küçük bir robot. Onun oyunu ve kendi kendine yaşayan bir şehir oyunu bilgisayarda denendi; cihaza gitmeden önce son kontroller yapılıyor.</p>
+      <p>Topluluk tarafında <a href={u('/atolye')}>Atölye</a>, <a href={u('/tartismalar')}>Tartışmalar</a> ve profiller hazırlanıyor. Hesaplar sunucu kurulunca açılacak.</p>
+    </article>
+  </div></main>
+</Taban>
+<style>
+  .yazi { background: var(--kagit); border-radius: var(--r2); padding: 28px; margin-top: 24px; }
+  .yazi h2 { margin-top: 6px; }
+</style>

@@ -29,6 +29,13 @@ export async function oturumKullanicisi(env: Env, req: Request): Promise<Kullani
 }
 
 async function oturumAc(env: Env, kullaniciId: string): Promise<string> {
+  // Kurucu/yönetici: doğrulanmış e-postası YONETICI_EPOSTA listesindeyse rolü her girişte yönetici yapılır.
+  const liste = (env.YONETICI_EPOSTA || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (liste.length) {
+    await env.DB.prepare(
+      `UPDATE users SET role = 'yonetici' WHERE id = ?1 AND email_verified = 1 AND lower(email) IN (${liste.map((_, i) => `?${i + 2}`).join(',')})`,
+    ).bind(kullaniciId, ...liste).run();
+  }
   const b = belirtec();
   await env.DB.prepare('INSERT INTO sessions (id_hash, user_id, expires_at) VALUES (?1, ?2, ?3)')
     .bind(await sha256(b), kullaniciId, sonra(OTURUM_SN)).run();

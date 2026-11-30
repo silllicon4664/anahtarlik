@@ -13,6 +13,11 @@ export interface Env {
   CEREZ_ALANI?: string;
   ORTAM?: 'gelistirme' | 'canli';
 
+  /** Yöneticiler: doğrulanmış e-postası bu listede (virgülle) olan kişi girişte yönetici olur. Ör. "ben@ornek.com" */
+  YONETICI_EPOSTA?: string;
+  /** Yükleme kimlere açık: "yonetici" (varsayılan, şimdilik yalnız kurucu) ya da "herkes". */
+  YUKLEME?: 'yonetici' | 'herkes';
+
   // Gizli değerler
   /** HMAC anahtarı: oturum, OAuth durumu, yükleme imzası, e-posta kodu özeti. En az 32 rastgele bayt. */
   OTURUM_GIZLI: string;

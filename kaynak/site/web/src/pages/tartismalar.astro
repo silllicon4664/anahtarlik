@@ -1,0 +1,31 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { u } from '../veri/ayar';
+const kategoriler = [
+  ['Genel', 'Kıpır, Pıtır ve her şey hakkında sohbet.'],
+  ['Oyunlar', 'Oyun önerileri, rekorlar, hatalar.'],
+  ['Atölye', 'Eserlerin hakkında geri bildirim iste, birlikte üret.'],
+  ['Donanım', 'Kasa, kordon, tuş kızağı, baskı ve tamir.'],
+  ['Yardım', 'Kurulum ve bağlantı soruları.'],
+];
+---
+<Taban baslik="Tartışmalar" aciklama="Kıpır topluluğunun forumu: genel sohbet, oyunlar, atölye, donanım ve yardım." zemin="seftali">
+  <main class="sayfa"><div class="kap">
+    <h1>Tartışmalar</h1>
+    <p class="giris">Topluluğun konuştuğu yer. Konu açmak ve yanıt yazmak için giriş gerekiyor.</p>
+    <ul class="kategoriler">
+      {kategoriler.map(([ad, alt]) => (
+        <li><b>{ad}</b><span>{alt}</span><em>Henüz konu yok</em></li>
+      ))}
+    </ul>
+    <div class="kutu">Forum, hesaplar açılınca çalışacak. Kurallar her yerde aynı: <a href={u('/kurallar')}>topluluk kuralları</a>.</div>
+  </div></main>
+</Taban>
+<style>
+  .kategoriler { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 10px; }
+  .kategoriler li { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 16px; align-items: center; background: var(--kagit); border-radius: var(--r3); padding: 18px 20px; }
+  .kategoriler b { font: 600 20px var(--baslik); }
+  .kategoriler span { color: var(--murekkep-2); }
+  .kategoriler em { font-style: normal; font-size: var(--kucuk); color: var(--murekkep-2); }
+  @media (max-width: 760px) { .kategoriler li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+</style>

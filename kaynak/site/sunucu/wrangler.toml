@@ -13,6 +13,8 @@ SITE_ADRESI = "https://<alan-adi>"
 API_ADRESI = "https://api.<alan-adi>"
 CEREZ_ALANI = "<alan-adi>"
 ORTAM = "canli"
+YUKLEME = "yonetici"            # "herkes" yapınca herkes yükleyebilir
+YONETICI_EPOSTA = "<senin-e-postan>"  # girişte yönetici olacak doğrulanmış e-posta(lar), virgülle
 
 [[d1_databases]]
 binding = "DB"

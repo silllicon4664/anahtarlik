@@ -155,6 +155,10 @@ export async function isAyrinti(c: Baglam): Promise<Response> {
 
 async function yuklemeIzni(c: Baglam, ben: Kullanici) {
   if (ben.banned) throw hata(403, 'engel', 'Hesabın kapalı.');
+  // Şimdilik yükleme yalnız yöneticiye açık (kullanıcı kararı 01.12); YUKLEME="herkes" ile herkese açılır.
+  if ((c.env.YUKLEME ?? 'yonetici') !== 'herkes' && ben.role !== 'yonetici') {
+    throw hata(403, 'kapali', 'Yükleme şimdilik yalnız kurucuya açık. Yakında herkese açılacak.');
+  }
   if (ben.upload_blocked_until && ben.upload_blocked_until > simdi()) throw hata(403, 'engel', 'Şu an yükleme yapamazsın.');
   if (await engelliMi(c.env, 'ip', c.ip)) throw hata(403, 'engel', 'Bu bağlantıdan yükleme kapalı.');
   if (await engelliMi(c.env, 'kullanici', ben.id)) throw hata(403, 'engel', 'Şu an yükleme yapamazsın.');
