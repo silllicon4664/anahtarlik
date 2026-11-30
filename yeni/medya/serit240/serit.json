@@ -112,5 +112,17 @@
   "sutun": 8,
   "satir": 1,
   "fps": 7
+ },
+ "sehir": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "pitir": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
  }
 }
