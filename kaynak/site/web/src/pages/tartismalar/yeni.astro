@@ -1,0 +1,31 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import { u } from '../../veri/ayar';
+import { KATEGORILER } from '../../veri/forum-ornek';
+---
+<Taban baslik="Yeni konu" aciklama="Kıpır topluluğunda yeni bir konu aç." zemin="seftali">
+  <main class="sayfa"><div class="kap form-kap">
+    <p class="iz"><a href={u('/tartismalar')}>Tartışmalar</a> › Yeni konu</p>
+    <h1>Yeni konu aç</h1>
+    <form onsubmit="return false">
+      <label>Kategori
+        <select>{KATEGORILER.map((k) => <option value={k.id}>{k.ad}</option>)}</select>
+      </label>
+      <label>Başlık <input type="text" maxlength="90" placeholder="Kısa ve açık: ne soruyorsun ya da öneriyorsun?" /></label>
+      <label>Mesaj <textarea rows="8" placeholder="Ayrıntılar, ekran görüntüsü ya da oyun önerin..."></textarea></label>
+      <p class="not">Yazdıkların herkese açık olur. Kişisel bilgi paylaşma; <a href={u('/kurallar')}>topluluk kuralları</a> geçerli.</p>
+      <div class="sira"><button class="dugme" type="submit" disabled>Konuyu aç</button><span class="not">Hesaplar açılınca çalışacak. <a href={u('/giris')}>Katıl</a></span></div>
+    </form>
+  </div></main>
+</Taban>
+
+<style>
+  .form-kap { max-width: 760px; }
+  .iz { font-size: 15px; color: var(--murekkep-2); }
+  .iz a { color: inherit; }
+  h1 { font-size: var(--b2); margin: 6px 0 20px; }
+  form { background: var(--kagit); border-radius: var(--r2); padding: 24px; display: grid; gap: 16px; }
+  label { display: grid; gap: 6px; font: 600 17px var(--baslik); }
+  input, select, textarea { font: 400 17px var(--govde); border: 1px solid var(--cizgi); border-radius: var(--r3); padding: 12px; background: var(--krem); color: var(--murekkep); }
+  .dugme[disabled] { opacity: 0.5; cursor: not-allowed; }
+</style>

@@ -1,0 +1,25 @@
+---
+import PikselAvatar from '../atolye/PikselAvatar.astro';
+import { KISILER, avatar } from '../../veri/forum-ornek';
+interface Props { ad: string; boyut?: number; unvan?: boolean }
+const { ad, boyut = 36, unvan = false } = Astro.props;
+const k = KISILER[ad];
+const a = avatar(ad);
+const rolAdi = k?.rol === 'kurucu' ? 'kurucu' : k?.rol === 'ekip' ? 'ekip' : '';
+---
+<span class="yazar">
+  <PikselAvatar avatar={a.avatar} palet={a.palet} boyut={boyut} />
+  <span class="ad">
+    <b>@{ad}</b>{rolAdi && <i class:list={['rol', rolAdi]}>{rolAdi}</i>}
+    {unvan && k && <small>{k.unvan}</small>}
+  </span>
+</span>
+
+<style>
+  .yazar { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  .ad { display: grid; line-height: 1.2; }
+  b { font: 600 16px var(--baslik); }
+  small { font-size: 14px; color: var(--murekkep-2); }
+  .rol { font-style: normal; font: 600 12px var(--govde); margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--gunes); vertical-align: 2px; }
+  .rol.kurucu { background: var(--murekkep); color: var(--gunes); }
+</style>

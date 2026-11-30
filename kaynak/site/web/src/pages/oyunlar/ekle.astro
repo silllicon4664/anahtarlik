@@ -1,0 +1,92 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import { u } from '../../veri/ayar';
+const adimlar = [
+  ['Gönder', 'Oyununu paket ya da kaynak olarak yükle, kapak ve önizleme ekle.'],
+  ['İnceleme', 'Kod ve içerik okunur; kişisel veri, ağ ve dosya erişimi denetlenir.'],
+  ['Kartta deneme', 'Gerçek Kıpır üzerinde çalıştırılır: hız, bellek, pil.'],
+  ['İmza', 'Geliştirici anahtarıyla imzalanır; cihaz yalnız imzalı oyunu açar.'],
+  ['Yayın', 'Oyunlar sayfasına çıkar, herkes tek dokunuşla Kıpır\'ına gönderir. Adın oyunun sayfasında yazar.'],
+];
+---
+<Taban baslik="Oyun ekle" aciklama="Kıpır için yaptığın oyunu ekle: paket, kapak, önizleme, inceleme ve yayın." zemin="krem">
+  <main class="sayfa"><div class="kap">
+    <p class="iz"><a href={u('/oyunlar')}>Oyunlar</a> › Oyun ekle</p>
+    <div class="ust">
+      <div>
+        <h1>Oyun ekle</h1>
+        <p class="giris">Kıpır için bir oyun ya da canlı ekran yaptıysan buradan gönder. Şimdilik yükleme yalnız kurucuya açık; yakında herkese açılacak.</p>
+      </div>
+    </div>
+
+    <div class="duzen">
+      <form class="form" onsubmit="return false" data-oyun-form>
+        <label>Oyunun adı <input type="text" maxlength="40" required placeholder="Ör. Uzay gemisi" data-ad /></label>
+        <label>Kısa tanım <input type="text" maxlength="80" placeholder="Tek cümle: ne oluyor?" /></label>
+        <div class="iki">
+          <label>Tür
+            <select><option>Arcade</option><option>Bulmaca</option><option>Kendi kendine akan</option><option>Evcil hayvan</option><option>Strateji</option><option>Diğer</option></select>
+          </label>
+          <label>Kontrol
+            <select><option>Tuş takımı gerekli</option><option>Yan tuşlarla oynanır</option><option>Kontrol yok (izlenir)</option></select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>Ekran</legend>
+          <label class="secim"><input type="checkbox" checked /> 240x280 (yeni Kıpır)</label>
+          <label class="secim"><input type="checkbox" /> 128x128 (ilk sürüm)</label>
+        </fieldset>
+        <label>Oyun dosyası <input type="file" accept=".elf,.zip" /><small>Derlenmiş paket (.elf) ya da kaynak (.zip, OYUN_EN/OYUN_BOY kullanan C/C++). Kaynak herkese açılmaz.</small></label>
+        <label>Kapak ve önizleme <input type="file" accept="image/png,image/gif,video/mp4" multiple data-kapak /><small>En az bir hareketli önizleme (GIF/MP4): oyun kartta nasıl görünüyorsa.</small></label>
+        <label>Açıklama ve kontroller <textarea rows="5" placeholder="Nasıl oynanır, hangi tuş ne yapar, sürüm notları..."></textarea></label>
+        <label class="secim"><input type="checkbox" /> Bu oyunu ben yaptım ya da kullanma hakkım var; telifli içerik ve ROM yok.</label>
+        <div class="sira"><button class="dugme" type="submit" disabled>İncelemeye gönder</button><span class="not">Sunucu kurulunca kurucu hesabıyla açılacak. <a href={u('/giris')}>Katıl</a></span></div>
+      </form>
+
+      <aside>
+        <div class="onizleme" aria-live="polite">
+          <div class="ekran" data-onizleme><span>Kapak seçince burada görünür</span></div>
+          <b data-onizleme-ad>Oyunun adı</b>
+        </div>
+        <h2>Sonra ne olur?</h2>
+        <ol class="akis">{adimlar.map(([b, a]) => <li><b>{b}</b> {a}</li>)}</ol>
+        <p class="not">Neden bu kadar adım? Oyunlar Kıpır'ın içinde tam yetkiyle çalışır; imzasız kod cihaza zarar verebilir. Bu yüzden her oyun incelenip imzalanır. Ayrıntı: <a href={u('/guvenlik')}>güvenlik ve denetim</a>.</p>
+      </aside>
+    </div>
+  </div></main>
+</Taban>
+
+<script>
+  const ad = document.querySelector<HTMLInputElement>('[data-ad]');
+  const adEl = document.querySelector('[data-onizleme-ad]');
+  ad?.addEventListener('input', () => { if (adEl) adEl.textContent = ad.value || 'Oyunun adı'; });
+  const kapak = document.querySelector<HTMLInputElement>('[data-kapak]');
+  const ekran = document.querySelector<HTMLElement>('[data-onizleme]');
+  kapak?.addEventListener('change', () => {
+    const f = kapak.files?.[0];
+    if (!f || !ekran) return;
+    const url = URL.createObjectURL(f);
+    ekran.innerHTML = f.type.startsWith('video/') ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}" alt="">`;
+  });
+</script>
+
+<style>
+  .iz { font-size: 15px; color: var(--murekkep-2); }
+  .iz a { color: inherit; }
+  h1 { font-size: var(--b1); }
+  .duzen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 32px; align-items: start; margin-top: 24px; }
+  .form { background: var(--kagit); border-radius: var(--r2); padding: 24px; display: grid; gap: 16px; }
+  label, legend { display: grid; gap: 6px; font: 600 17px var(--baslik); }
+  small { font: 400 14px var(--govde); color: var(--murekkep-2); }
+  input[type='text'], select, textarea, input[type='file'] { font: 400 16px var(--govde); border: 1px solid var(--cizgi); border-radius: var(--r3); padding: 11px; background: var(--krem); color: var(--murekkep); }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .secim { display: flex; gap: 10px; align-items: center; font: 400 16px var(--govde); }
+  .dugme[disabled] { opacity: 0.5; cursor: not-allowed; }
+  aside h2 { font-size: var(--b3); margin: 26px 0 10px; }
+  .onizleme { display: grid; justify-items: center; gap: 10px; }
+  .ekran { width: 200px; aspect-ratio: 240 / 280; border-radius: 22px; background: var(--ekran); box-shadow: 0 0 0 10px var(--kasa); display: grid; place-items: center; overflow: hidden; color: var(--seftali); font-size: 14px; text-align: center; padding: 10px; }
+  .ekran :global(img), .ekran :global(video) { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .onizleme b { font: 600 20px var(--baslik); }
+  @media (max-width: 860px) { .duzen { grid-template-columns: minmax(0, 1fr); } .iki { grid-template-columns: 1fr; } }
+</style>
