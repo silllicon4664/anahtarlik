@@ -1,0 +1,116 @@
+{
+ "akvaryum": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "dama": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "diyalog": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "hayat": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "karinca": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "kum": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "labirent": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "lav": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "mantar": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "muzik": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "pinpon": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "saat": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "sarkac": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "tugla": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "yilan": {
+  "kare": 40,
+  "sutun": 8,
+  "satir": 5,
+  "fps": 10
+ },
+ "pitir-mutlu": {
+  "kare": 8,
+  "sutun": 8,
+  "satir": 1,
+  "fps": 7
+ },
+ "pitir-heyecanli": {
+  "kare": 8,
+  "sutun": 8,
+  "satir": 1,
+  "fps": 7
+ },
+ "pitir-sevgiDolu": {
+  "kare": 8,
+  "sutun": 8,
+  "satir": 1,
+  "fps": 7
+ },
+ "pitir-uykulu": {
+  "kare": 8,
+  "sutun": 8,
+  "satir": 1,
+  "fps": 7
+ }
+}
