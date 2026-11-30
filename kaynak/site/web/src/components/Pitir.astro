@@ -1,0 +1,89 @@
+---
+// "Tanış: Pıtır" bölümü. Görseller UI sohbetinden (arastirma/v4/ui/pitir): gövdeli hal (512) + 240x280 yüz döngüsü (8 kare).
+import { u } from '../veri/ayar';
+const haller = [
+  ['mutlu', 'Mutlu'], ['ac', 'Aç'], ['uykulu', 'Uykulu'], ['sikilmis', 'Sıkılmış'], ['heyecanli', 'Heyecanlı'],
+  ['hasta', 'Hasta'], ['kizgin', 'Kızgın'], ['sevgiDolu', 'Sevgi dolu'], ['uyuyor', 'Uyuyor'],
+];
+---
+<section class="pitir" id="pitir" data-pitir data-taban={u('/medya/pitir/')}>
+  <div class="kap ic">
+    <div class="sol">
+      <h2>Tanış: Pıtır.</h2>
+      <p>Kıpır'ın içinde küçük bir robot yaşar. Acıkır, uykusu gelir, sevinir, bazen surat asar. Onu besle, onunla oyna; ekranı ona göre değişir.</p>
+      <div class="haller" role="group" aria-label="Pıtır'ın ruh hali">
+        {haller.map(([id, ad], i) => (
+          <button type="button" data-hal={id} aria-pressed={i === 0 ? 'true' : 'false'}>{ad}</button>
+        ))}
+      </div>
+      <p class="not">Pıtır'ın oyunu yazılıyor: besle, oyna, uyut, büyüt.</p>
+    </div>
+    <div class="sahne">
+      <img class="govde" src={u('/medya/pitir/govde/mutlu.png')} alt="Pıtır mutlu" width="512" height="512" data-govde loading="lazy" />
+      <div class="ekran" aria-hidden="true">
+        <img src={u('/medya/pitir/yuz/mutlu_1.png')} alt="" width="240" height="280" data-yuz loading="lazy" />
+        <span>240 × 280</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const bolum = document.querySelector<HTMLElement>('[data-pitir]');
+  if (bolum) {
+    const taban = bolum.dataset.taban!;
+    const govde = bolum.querySelector<HTMLImageElement>('[data-govde]')!;
+    const yuz = bolum.querySelector<HTMLImageElement>('[data-yuz]')!;
+    const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hal = 'mutlu', kare = 1, zamanlayici = 0;
+    const onYukle = (h: string) => { for (let k = 1; k <= 8; k++) new Image().src = `${taban}yuz/${h}_${k}.png`; };
+    const dongu = () => {
+      kare = (kare % 8) + 1;
+      yuz.src = `${taban}yuz/${hal}_${kare}.png`;
+    };
+    const sec = (yeni: string, ad: string) => {
+      hal = yeni; kare = 1;
+      onYukle(yeni);
+      govde.src = `${taban}govde/${yeni}.png`;
+      govde.alt = `Pıtır ${ad.toLocaleLowerCase('tr')}`;
+      yuz.src = `${taban}yuz/${yeni}_1.png`;
+      govde.classList.remove('zipla'); void govde.offsetWidth; govde.classList.add('zipla');
+      bolum.querySelectorAll('[data-hal]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.hal === yeni)));
+    };
+    bolum.querySelectorAll<HTMLButtonElement>('[data-hal]').forEach((b) => b.addEventListener('click', () => sec(b.dataset.hal!, b.textContent || '')));
+    if (!az) {
+      new IntersectionObserver(([g]) => {
+        clearInterval(zamanlayici);
+        if (g.isIntersecting) { onYukle(hal); zamanlayici = window.setInterval(dongu, 140); }
+      }).observe(bolum);
+    }
+  }
+</script>
+
+<style>
+  .pitir { background: var(--erik); color: var(--krem); padding: 110px 0; position: relative; z-index: 2; overflow: clip; }
+  .ic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  h2 { font-size: var(--b1); margin-bottom: 18px; color: var(--gunes); }
+  .sol > p { font-size: 20px; max-width: 34ch; color: var(--seftali); }
+  .haller { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 20px; }
+  .haller button {
+    font: 600 16px/1 var(--baslik); padding: 11px 16px; border-radius: var(--r1); cursor: pointer;
+    background: transparent; color: var(--krem); border: 2px solid rgb(255 244 226 / 0.35); transition: transform 0.3s var(--zip), background-color 0.2s;
+  }
+  .haller button:hover { border-color: var(--krem); transform: translateY(-2px); }
+  .haller button[aria-pressed='true'] { background: var(--gunes); color: var(--murekkep); border-color: var(--gunes); }
+  .not { color: var(--seftali); font-size: 16px; }
+  .sahne { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: end; gap: 18px; }
+  .govde { width: 100%; height: auto; animation: suzul 3.2s ease-in-out infinite; }
+  .govde.zipla { animation: zipla 0.6s var(--zip), suzul 3.2s 0.6s ease-in-out infinite; }
+  .ekran { background: var(--ekran); border-radius: 22px; padding: 10px; box-shadow: 0 0 0 6px var(--kasa), 0 24px 40px -20px rgb(0 0 0 / 0.6); }
+  .ekran img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .ekran span { display: block; text-align: center; font: 500 14px var(--piksel); color: var(--seftali); margin-top: 8px; }
+  @keyframes suzul { 50% { transform: translateY(-10px) rotate(-1.5deg); } }
+  @keyframes zipla { 0% { transform: scale(0.9) rotate(4deg); } 60% { transform: scale(1.06) rotate(-2deg); } 100% { transform: none; } }
+  @media (max-width: 860px) {
+    .ic { grid-template-columns: minmax(0, 1fr); }
+    .sahne { order: -1; max-width: 460px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .govde, .govde.zipla { animation: none; } }
+</style>

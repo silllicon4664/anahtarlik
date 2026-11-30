@@ -1,0 +1,364 @@
+{
+ "aciklama": "Kipir v4 olculeri (mm). kutu/v4/model_uret.py uretti; kaynak kutu/v4/kipir_v4.scad. Elle duzenleme.",
+ "koordinat": {
+  "x": "genislik, merkez 0; on yuz -z yonune bakar, bu yuzden ONDEN BAKANA SOL = +x, SAG = -x",
+  "y": "boy, y=0 govdenin alt dis kenari (ayaklar haric), yukari +y",
+  "z": "derinlik, z=0 on yuz, arkaya +z (v3 kutu/govde.stl ile ayni)",
+  "montaj": "butun STL dosyalari montaj konumunda; govde yuvaya/kordona oturmus haliyle"
+ },
+ "tus_duzeni": "yan2 (on yuzde tus yok) + kizakli, tutsak oyun kismi",
+ "govde": {
+  "en": 37.0,
+  "boy": 46.4,
+  "kalinlik": 8.4,
+  "kose_r": 5.0,
+  "on_kenar_r": 1.5,
+  "govde_derin": 7.4,
+  "arka_kapak_kalinlik": 1.0
+ },
+ "ekran": {
+  "panel": "1.69\" 240x280 IPS, ST7789V2, 4 telli SPI (Waveshare 1.69inch LCD Module 2D cizimi)",
+  "cozunurluk": [
+   240,
+   280
+  ],
+  "piksel_mm": [
+   0.11654,
+   0.11654
+  ],
+  "aktif_alan": {
+   "x0": -13.985,
+   "x1": 13.985,
+   "y0": 10.67,
+   "y1": 43.3,
+   "merkez": [
+    0.0,
+    26.985
+   ],
+   "kose_r": 5.0,
+   "kose_r_px": 42.9,
+   "z_goruntu": 1.2
+  },
+  "pencere": {
+   "en": 28.57,
+   "boy": 33.23,
+   "kose_r": 5.3,
+   "merkez": [
+    0.0,
+    26.985
+   ],
+   "z_lens_yuzu": 0.7
+  },
+  "cerceve_mm": {
+   "ust": 3.1,
+   "alt": 10.67,
+   "yan": 4.515
+  },
+  "yon": "piksel (0,0) onden bakinca sol ust = (+x, ust y); piksel x arttikca model x AZALIR"
+ },
+ "tuslar": [
+  {
+   "ad": "ust: Menu/Geri",
+   "tur": "yan (onden bakana sag, -x duvar)",
+   "merkez_yz": [
+    21.4,
+    5.4
+   ],
+   "boy_y": 3.6,
+   "yuk_z": 1.8,
+   "cikinti": 0.8,
+   "aa_ustunden_mm": 21.9,
+   "aa_ustunden_px": 187.9
+  },
+  {
+   "ad": "alt: Sec/Uyandir",
+   "tur": "yan (onden bakana sag, -x duvar)",
+   "merkez_yz": [
+    14.4,
+    5.4
+   ],
+   "boy_y": 3.6,
+   "yuk_z": 1.8,
+   "cikinti": 0.8,
+   "aa_ustunden_mm": 28.9,
+   "aa_ustunden_px": 248.0
+  },
+  {
+   "iki_tus_arasi_mm": 7.0,
+   "iki_tus_arasi_px": 60.1
+  }
+ ],
+ "usb_c": {
+  "duvar": "onden bakana sag (-x)",
+  "merkez_yz": [
+   7.2,
+   5.0
+  ],
+  "en_y": 9.2,
+  "yuk_z": 3.6
+ },
+ "anten_halkasi": {
+  "merkez": [
+   20.147,
+   48.047
+  ],
+  "dis_r": 3.6,
+  "delik_cap": 3.4,
+  "z": [
+   0.8,
+   4.8
+  ],
+  "aci_derece": 45.0,
+  "not": "Pitir'in anteni = anahtarlik halkasi; onden bakana sol ust kose"
+ },
+ "arka": {
+  "kontaklar": [
+   [
+    -6.0,
+    4.0
+   ],
+   [
+    -3.0,
+    4.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    3.0,
+    4.0
+   ]
+  ],
+  "kontak_sirasi": [
+   "GND",
+   "3V3_SW",
+   "SDA",
+   "SCL"
+  ],
+  "pitir_oyma": {
+   "merkez": [
+    0.0,
+    33.85
+   ],
+   "en": 20.0,
+   "kaynak": "arastirma/v4/ui/pitir/siluet-cizgi.svg (arkadan bakinca aynali)"
+  }
+ },
+ "ic": {
+  "pcb_bolgesi_y": [
+   1.8,
+   23.4
+  ],
+  "pil_y": [
+   23.6,
+   44.1
+  ],
+  "lcm_y": [
+   6.97,
+   44.4
+  ],
+  "not": "site icin GOSTERILMEZ (ORTAK.md: ic bilesenler sitede yok)"
+ },
+ "renk_onerisi": {
+  "govde": "#FF9A3D",
+  "tus": "#FFF1DA",
+  "yuva": "#2B1526",
+  "pim": "metal"
+ },
+ "patlatma_onerisi": {
+  "arka_kapak": [
+   0,
+   0,
+   8
+  ],
+  "oyun_kismi": [
+   0,
+   0,
+   16
+  ],
+  "oyun_tuslari": [
+   0,
+   0,
+   16
+  ]
+ },
+ "dosyalar": {
+  "govde.stl": {
+   "ucgen": 1076,
+   "kabuk": 2,
+   "min": [
+    -18.5,
+    0.0,
+    0.0
+   ],
+   "max": [
+    23.747,
+    51.647,
+    7.4
+   ]
+  },
+  "yan_tuslar.stl": {
+   "ucgen": 872,
+   "kabuk": 2,
+   "min": [
+    -19.3,
+    12.6,
+    4.5
+   ],
+   "max": [
+    -17.9,
+    23.2,
+    6.3
+   ]
+  },
+  "arka_kapak.stl": {
+   "ucgen": 916,
+   "kabuk": 5,
+   "min": [
+    -18.5,
+    0.0,
+    7.4
+   ],
+   "max": [
+    18.5,
+    46.4,
+    8.45
+   ]
+  },
+  "oyun_kismi.stl": {
+   "ucgen": 1596,
+   "kabuk": 7,
+   "min": [
+    -19.9,
+    -5.5,
+    6.8
+   ],
+   "max": [
+    19.9,
+    51.9,
+    12.2
+   ]
+  },
+  "oyun_tuslari.stl": {
+   "ucgen": 2100,
+   "kabuk": 5,
+   "min": [
+    -16.5,
+    7.0,
+    8.65
+   ],
+   "max": [
+    18.0,
+    27.8,
+    9.7
+   ]
+  },
+  "kordon_ust.stl": {
+   "ucgen": 1436,
+   "kabuk": 1,
+   "min": [
+    -10.0,
+    48.6,
+    9.0
+   ],
+   "max": [
+    10.0,
+    93.086,
+    52.774
+   ]
+  },
+  "kordon_alt.stl": {
+   "ucgen": 1436,
+   "kabuk": 1,
+   "min": [
+    -10.0,
+    -46.686,
+    9.0
+   ],
+   "max": [
+    10.0,
+    -2.2,
+    52.774
+   ]
+  },
+  "yay_pimi.stl": {
+   "ucgen": 152,
+   "kabuk": 2,
+   "min": [
+    -10.0,
+    -4.1,
+    9.6
+   ],
+   "max": [
+    10.0,
+    50.5,
+    11.4
+   ]
+  }
+ },
+ "oyun_kismi_hareket": {
+  "tur": "kayma",
+  "tutsak": true,
+  "hareket_eden": [
+   "govde.stl",
+   "yan_tuslar.stl",
+   "arka_kapak.stl"
+  ],
+  "yon": [
+   0,
+   1,
+   0
+  ],
+  "mesafe_mm": 30.0,
+  "kapali": "dosyalardaki konum (montaj)",
+  "acik": "hareket_eden dosyalar yon * mesafe_mm kadar otelenir",
+  "sure_onerisi_ms": 350,
+  "miknatis": "kapali ve acik uclarda oturtur; ray sonu durdurucusu ayrilmayi engeller [VARSAYIM]",
+  "not": "kordon kulaklari oyun kisminda: bilekteyken govde yukari kayar, tuslar govdenin altinda acilir"
+ },
+ "oyun_kismi": {
+  "kalinlik": 3.6,
+  "z": [
+   8.6,
+   12.2
+  ],
+  "kapali_toplam_kalinlik": 12.2,
+  "acik_toplam_boy": 76.4,
+  "tuslar_kizak_yerel_kapali": {
+   "dpad": [
+    10.0,
+    15.0
+   ],
+   "a": [
+    -13.0,
+    19.0
+   ],
+   "b": [
+    -5.5,
+    12.5
+   ],
+   "menu": [
+    0.0,
+    26.5
+   ]
+  },
+  "tuslar_acikken_y": {
+   "dpad": -15.0,
+   "a": -11.0,
+   "b": -17.5,
+   "menu": -3.5
+  },
+  "kontak_pogo_kizak_yerel_y": 34.0
+ },
+ "kordon": {
+  "en": 20.0,
+  "kulak_yeri": "oyun",
+  "pim_y": [
+   49.6,
+   -3.2
+  ],
+  "pim_z": 10.5,
+  "bant": "gorsel: 20 x 3 mm, 70 mm, 35 mm yaricapla bilege (+z) kivrilir"
+ }
+}

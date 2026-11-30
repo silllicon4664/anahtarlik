@@ -1,0 +1,362 @@
+---
+// /atolye/yukle/: yükleme akışı. Önizleme tamamen tarayıcıda (dosya hiçbir yere gitmez). Gönder düğmesi yalnız sunucu
+// açık ve oturum varken çalışır; sunucu yokken açıkça kapalı.
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import { u } from '../../veri/ayar';
+import { TURLER, LISANSLAR } from '../../veri/atolye';
+import { BASLIK, ACIKLAMA_EN_COK, ETIKET } from '../../../../sunucu/src/kurallar';
+
+const canli = !!import.meta.env.PUBLIC_API;
+const boyutYaz = (b: number) => (b >= 1024 * 1024 ? `${b / (1024 * 1024)} MB` : `${b / 1024} KB`);
+---
+<Taban baslik="İş yükle: Atölye" aciklama="Kıpır Atölye'sine resim, GIF, saat kadranı ya da oyun önerisi yükle: önce otomatik tarama, sonra insan incelemesi, sonra yayın.">
+<Duyuru kisa />
+<main class="yukle">
+  <div class="kap">
+    <nav class="iz" aria-label="Konum"><a href={u('/atolye')}>Atölye</a> <span aria-hidden="true">/</span> <span aria-current="page">İş yükle</span></nav>
+    <h1>İş yükle</h1>
+    <p class="giris">Kıpır'ın ekranı için yaptığın şeyi paylaş. Yayına çıkmadan önce taranır ve bir insan bakar.</p>
+  </div>
+
+  <div class="kap duzen">
+    <form class="form" data-yukle-form novalidate>
+      <fieldset class="adim">
+        <legend><span class="no">1</span> Ne yüklüyorsun?</legend>
+        <div class="turler">
+          {TURLER.map((t, i) => (
+            <label class="tur">
+              <input type="radio" name="tur" value={t.id} checked={i === 0} data-uzanti={t.uzanti.join(',')} data-sinir={t.enCokBayt} data-ozel={t.ozel ? '1' : undefined} />
+              <span class="tur-ic">
+                <b>{t.ad}</b>
+                <span>{t.not}</span>
+                <span class="sinir">{t.uzanti.join(' ')}, en çok {boyutYaz(t.enCokBayt)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="adim">
+        <legend><span class="no">2</span> Dosya</legend>
+        <label class="dosya" data-dosya-alan>
+          <input type="file" name="dosya" accept={TURLER[0].uzanti.join(',')} data-dosya />
+          <span class="dosya-ic">
+            <b data-dosya-ad>Dosya seç ya da buraya bırak</b>
+            <span data-dosya-bilgi>Önizleme yanda görünür. Dosyan sen gönder'e basmadan hiçbir yere gitmez.</span>
+          </span>
+        </label>
+        <p class="hata" role="alert" data-dosya-hata hidden></p>
+      </fieldset>
+
+      <fieldset class="adim">
+        <legend><span class="no">3</span> Adı ve etiketleri</legend>
+        <label class="alan">Başlık
+          <input type="text" name="baslik" required minlength={BASLIK.enAz} maxlength={BASLIK.enCok} placeholder="Ör. Yağmurlu pencere" />
+        </label>
+        <label class="alan">Kısa açıklama <span class="ist">isteğe bağlı</span>
+          <textarea name="aciklama" rows="3" maxlength={ACIKLAMA_EN_COK} placeholder="Ne yaptın, nasıl yaptın?"></textarea>
+        </label>
+        <label class="alan">Etiketler <span class="ist">virgülle, en çok {ETIKET.enCok}</span>
+          <input type="text" name="etiketler" placeholder="doğa, gece, sakin" data-etiket-alan />
+        </label>
+        <p class="etiket-onizleme" data-etiket-onizleme aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="adim">
+        <legend><span class="no">4</span> Lisans</legend>
+        <p class="aciklama">Başkalarının işini nasıl kullanabileceğini sen seçersin. Hangisini seçersen seç, iş senin kalır.</p>
+        <div class="lisanslar">
+          {LISANSLAR.map((l, i) => (
+            <label class="secenek"><input type="radio" name="lisans" value={l.id} checked={i === 0} /> <span><b>{l.ad}</b> {l.kisa}</span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="adim">
+        <legend><span class="no">5</span> Onaylar</legend>
+        <div class="onaylar">
+          <label class="secenek"><input type="radio" name="yas" value="16+" required /> <span>16 yaşından büyüğüm.</span></label>
+          <label class="secenek"><input type="radio" name="yas" value="veli" /> <span>16 yaşından küçüğüm, velimin izni var.</span></label>
+          <label class="secenek kutu-sec"><input type="checkbox" name="hak" required /> <span>Bu iş benim ya da paylaşma hakkım var.</span></label>
+          <label class="secenek kutu-sec"><input type="checkbox" name="kisiYok" required /> <span>İçinde kişi fotoğrafı ya da kişisel bilgi yok.</span></label>
+        </div>
+        <p class="aciklama">Neyin paylaşılabileceğini <a href={u('/kurallar')}>Topluluk kuralları</a>, yüklenenin nasıl denetlendiğini <a href={u('/guvenlik')}>Güvenlik ve denetim</a> anlatıyor.</p>
+      </fieldset>
+
+      <div class="gonder-satir">
+        <button type="submit" class="dugme" disabled={!canli} data-gonder>{canli ? 'Yükle' : 'Yükleme sunucu kurulunca açılacak'}</button>
+        <p class="durum" role="status" data-durum>{canli ? '' : 'Formu doldurup önizlemeye bakabilirsin; gönderme düğmesi sunucu açılınca çalışır.'}</p>
+      </div>
+    </form>
+
+    <aside class="yan" aria-label="Önizleme ve sonrası">
+      <div class="onizleme">
+        <div class="ekran-sec" role="group" aria-label="Önizleme ekranı">
+          <button type="button" aria-pressed="true" data-ekran="kare">Bugünkü Kıpır</button>
+          <button type="button" aria-pressed="false" data-ekran="dikey">Yeni ekran</button>
+        </div>
+        <span class="cerceve" data-cerceve aria-hidden="true">
+          <span class="ekr">
+            <img alt="" data-onizleme hidden />
+            <span class="yer" data-yer>dosya<br />bekliyor<i></i></span>
+          </span>
+        </span>
+        <p class="not" data-ekran-not>128x128. Önizleme ekranı doldurur, taşan kenar görünmez.</p>
+      </div>
+
+      <div class="sonra">
+        <h2>Gönderince ne olur?</h2>
+        <ol class="hat">
+          <li><b>Kapalı klasör.</b> Dosyan herkese kapalı bir yere gider; henüz kimse göremez.</li>
+          <li><b>Otomatik tarama.</b> Resim ve GIF kareleri uygunsuz içerik için taranır. Şüpheli olan yayına çıkmaz.</li>
+          <li><b>İnsan incelemesi.</b> Taramadan geçen her iş yayından önce bir insanın gözünden geçer. Hedef: 48 saat.</li>
+          <li><b>Yayın.</b> Atölye'de görünür, herkes Kıpır'ına gönderebilir. Oylar ve gönderimler sana <a href={u('/rank')}>XP</a> getirir.</li>
+        </ol>
+        <p class="not" data-oyun-not hidden>Oyun önerileri herkese açılmaz: ekip inceler, kartta dener, geliştirici imzasıyla yayınlar. Kod imzasız hiçbir Kıpır'a gitmez.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+</Taban>
+
+<style>
+  .yukle { padding: 18px 0 clamp(64px, 9vw, 112px); }
+  .iz { display: flex; gap: 8px; font: 550 16px/1.3 var(--baslik); color: var(--murekkep-2); }
+  .iz a { color: var(--murekkep); padding: 6px 0; }
+  h1 { font-size: clamp(48px, 6vw, 84px); line-height: 0.88; letter-spacing: -0.04em; margin: 14px 0 12px; }
+  .giris { margin: 0 0 clamp(24px, 4vw, 44px); max-width: 52ch; }
+
+  .duzen { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .form { display: grid; gap: 14px; }
+  .adim { border: 0; margin: 0; padding: clamp(20px, 3vw, 28px); background: var(--kagit); border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--cizgi); display: grid; gap: 14px; min-width: 0; }
+  legend { float: left; width: 100%; display: flex; align-items: center; gap: 12px; font: 600 var(--b3)/1.1 var(--baslik); margin-bottom: 4px; padding: 0; }
+  .no { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--murekkep); color: var(--gunes); font: 600 17px/1 var(--piksel); flex: none; }
+
+  .turler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tur { position: relative; cursor: pointer; }
+  .tur input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .tur-ic { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border-radius: var(--r3); background: var(--krem); box-shadow: inset 0 0 0 1.5px var(--cizgi); transition: box-shadow 0.2s, background-color 0.2s; }
+  .tur-ic b { font: 600 19px/1.1 var(--baslik); }
+  .tur-ic > span { font-size: 15px; line-height: 1.4; color: var(--murekkep-2); }
+  .tur-ic .sinir { font: 500 14px/1.3 var(--piksel); color: var(--murekkep); margin-top: 4px; }
+  .tur:hover .tur-ic { box-shadow: inset 0 0 0 1.5px var(--murekkep); }
+  .tur input:checked + .tur-ic { background: var(--gunes); box-shadow: inset 0 0 0 2.5px var(--murekkep); }
+  .tur input:focus-visible + .tur-ic { outline: 3px solid var(--murekkep); outline-offset: 3px; }
+
+  .dosya { position: relative; display: block; cursor: pointer; }
+  .dosya input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .dosya-ic { display: grid; gap: 4px; padding: 26px 20px; border-radius: var(--r3); border: 2px dashed var(--murekkep-2); background: var(--krem); text-align: center; transition: background-color 0.2s, border-color 0.2s; }
+  .dosya-ic b { font: 600 19px/1.2 var(--baslik); overflow-wrap: anywhere; }
+  .dosya-ic span { font-size: 15px; color: var(--murekkep-2); }
+  .dosya:hover .dosya-ic, .dosya.uzerinde .dosya-ic { background: var(--seftali); border-color: var(--murekkep); }
+  .dosya input:focus-visible + .dosya-ic { outline: 3px solid var(--murekkep); outline-offset: 3px; }
+  .hata { margin: 0; padding: 10px 14px; border-radius: var(--r3); background: var(--eksik-zemin); color: var(--eksik-yazi); font-size: var(--kucuk); }
+  .hata[hidden] { display: none; }
+
+  .alan { display: grid; gap: 6px; font: 600 17px/1.2 var(--baslik); }
+  .ist { font: 400 14px/1 var(--govde); color: var(--murekkep-2); margin-left: 6px; }
+  .alan input, .alan textarea {
+    font: 400 17px/1.4 var(--govde); color: var(--murekkep); background: var(--krem);
+    border: 1.5px solid var(--cizgi); border-radius: var(--r3); padding: 12px 14px; width: 100%; resize: vertical;
+  }
+  .alan input:focus-visible, .alan textarea:focus-visible { outline: 3px solid var(--murekkep); outline-offset: 1px; }
+  .etiket-onizleme { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 0; min-height: 0; }
+  .etiket-onizleme :global(span) { font: 500 14px/1 var(--piksel); padding: 7px 10px; border-radius: var(--r1); background: var(--krem); box-shadow: inset 0 0 0 1.5px var(--cizgi); }
+  .aciklama { margin: 0; font-size: var(--kucuk); color: var(--murekkep-2); }
+
+  .lisanslar, .onaylar { display: grid; gap: 6px; }
+  .secenek { display: flex; gap: 12px; align-items: flex-start; font-size: var(--kucuk); line-height: 1.4; padding: 6px 0; cursor: pointer; }
+  .secenek input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--murekkep); flex: none; }
+  .secenek b { font-weight: 600; margin-right: 4px; }
+
+  .gonder-satir { display: grid; gap: 10px; justify-items: start; padding-top: 8px; }
+  .dugme:disabled { background: var(--murekkep-2); cursor: not-allowed; transform: none; opacity: 0.85; }
+  .durum { margin: 0; font-size: var(--kucuk); color: var(--murekkep-2); max-width: 52ch; }
+
+  .yan { position: sticky; top: 20px; display: grid; gap: 20px; }
+  .onizleme { display: grid; justify-items: center; gap: 14px; padding: 22px 20px 24px; border-radius: var(--r2); background: var(--seftali); isolation: isolate; }
+  .ekran-sec { display: inline-flex; padding: 4px; border-radius: var(--r1); background: var(--kagit); }
+  .ekran-sec button { font: 600 15px/1 var(--baslik); border: 0; background: none; color: var(--murekkep); padding: 9px 14px; border-radius: var(--r1); cursor: pointer; }
+  .ekran-sec button[aria-pressed='true'] { background: var(--murekkep); color: var(--kagit); }
+  .cerceve {
+    --boy: 220px; display: block; width: var(--boy); padding: calc(var(--boy) * 0.08) calc(var(--boy) * 0.08) calc(var(--boy) * 0.26);
+    background: var(--kasa); border-radius: calc(var(--boy) * 0.11);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--kagit) 25%, transparent), 0 22px 36px -20px var(--erik);
+    transition: width 0.5s var(--yay);
+  }
+  .cerceve.dikey { --boy: 196px; }
+  .ekr { display: grid; place-items: center; aspect-ratio: 1; background: var(--ekran); border-radius: calc(var(--boy) * 0.03); overflow: hidden; }
+  .cerceve.dikey .ekr { aspect-ratio: 240 / 280; }
+  .ekr img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .ekr img[hidden] { display: none; }
+  .yer { font: 500 20px/1.15 var(--piksel); color: var(--gunes); text-align: center; }
+  .yer[hidden] { display: none; }
+  .yer i { display: inline-block; width: 0.5em; height: 0.9em; margin-left: 3px; vertical-align: -0.1em; background: var(--mandalina); animation: yan 1s steps(1) infinite; }
+  @keyframes yan { 50% { opacity: 0; } }
+  .onizleme .not { margin: 0; font-size: 15px; text-align: center; max-width: 34ch; }
+
+  .sonra h2 { font-size: var(--b3); margin-bottom: 14px; }
+  .hat { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: h; }
+  .hat li { position: relative; padding: 0 0 18px 44px; font-size: var(--kucuk); line-height: 1.45; counter-increment: h; }
+  .hat li::before { content: counter(h); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 8px; background: var(--murekkep); color: var(--gunes); font: 600 14px/28px var(--piksel); text-align: center; }
+  .hat li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; background: var(--cizgi); }
+  .hat b { font-family: var(--baslik); font-weight: 600; }
+  .not[hidden] { display: none; }
+
+  @media (max-width: 900px) {
+    .duzen { grid-template-columns: minmax(0, 1fr); }
+    .yan { position: static; }
+  }
+  @media (max-width: 520px) {
+    .turler { grid-template-columns: minmax(0, 1fr); }
+    .cerceve { --boy: 180px; }
+    .cerceve.dikey { --boy: 160px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .yer i { animation: none; } .cerceve { transition: none; } }
+</style>
+
+<script>
+  import { api, canli, oturum } from '../../veri/atolye-api';
+  import { u } from '../../components/atolye/istemci';
+  import { TURLER, ETIKET, BASLIK, etiketSadelestir } from '../../../../sunucu/src/kurallar';
+
+  const form = document.querySelector<HTMLFormElement>('[data-yukle-form]');
+  if (form) baslat(form);
+
+  function baslat(form: HTMLFormElement) {
+    const dosyaGir = form.querySelector<HTMLInputElement>('[data-dosya]')!;
+    const dosyaAlan = form.querySelector<HTMLElement>('[data-dosya-alan]')!;
+    const dosyaAd = form.querySelector<HTMLElement>('[data-dosya-ad]')!;
+    const dosyaBilgi = form.querySelector<HTMLElement>('[data-dosya-bilgi]')!;
+    const hata = form.querySelector<HTMLElement>('[data-dosya-hata]')!;
+    const img = document.querySelector<HTMLImageElement>('[data-onizleme]')!;
+    const yer = document.querySelector<HTMLElement>('[data-yer]')!;
+    const cerceve = document.querySelector<HTMLElement>('[data-cerceve]')!;
+    const ekranNot = document.querySelector<HTMLElement>('[data-ekran-not]')!;
+    const oyunNot = document.querySelector<HTMLElement>('[data-oyun-not]')!;
+    const durum = form.querySelector<HTMLElement>('[data-durum]')!;
+    const gonder = form.querySelector<HTMLButtonElement>('[data-gonder]')!;
+    const etiketAlan = form.querySelector<HTMLInputElement>('[data-etiket-alan]')!;
+    const etiketOn = form.querySelector<HTMLElement>('[data-etiket-onizleme]')!;
+    let adres = '';
+    let gecerliDosya: File | null = null;
+
+    const secTur = () => form.querySelector<HTMLInputElement>('input[name="tur"]:checked')!;
+    const kb = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
+
+    function yerYaz(metin: string) {
+      yer.replaceChildren(...metin.split('\n').flatMap((s, i) => (i ? [document.createElement('br'), s] : [s])), document.createElement('i'));
+    }
+
+    function dosyaDenetle(): string {
+      const f = dosyaGir.files?.[0];
+      gecerliDosya = null;
+      if (!f) return '';
+      const t = TURLER.find((x) => x.id === secTur().value)!;
+      const uz = '.' + (f.name.split('.').pop() ?? '').toLowerCase();
+      if (!t.uzanti.includes(uz) || (f.type && !t.mime.includes(f.type))) return `${t.ad} için ${t.uzanti.join(' ')} dosyası seç.`;
+      if (f.size > t.enCokBayt) return `Dosya ${kb(f.size)}; ${t.ad} için en çok ${kb(t.enCokBayt)}.`;
+      gecerliDosya = f;
+      return '';
+    }
+
+    function onizle() {
+      const f = dosyaGir.files?.[0];
+      if (adres) URL.revokeObjectURL(adres);
+      adres = '';
+      const tur = secTur();
+      const ozel = tur.dataset.ozel === '1';
+      oyunNot.hidden = !ozel;
+      const sorun = dosyaDenetle();
+      hata.textContent = sorun;
+      hata.hidden = !sorun;
+      if (!f) {
+        dosyaAd.textContent = 'Dosya seç ya da buraya bırak';
+        img.hidden = true; yer.hidden = false;
+        yerYaz(ozel ? 'kod\nönerisi' : 'dosya\nbekliyor');
+        return;
+      }
+      dosyaAd.textContent = f.name;
+      dosyaBilgi.textContent = `${kb(f.size)}. Önizleme yalnız bu sayfada.`;
+      if (!sorun && f.type.startsWith('image/')) {
+        adres = URL.createObjectURL(f);
+        img.src = adres;
+        img.hidden = false; yer.hidden = true;
+      } else {
+        img.hidden = true; yer.hidden = false;
+        yerYaz(sorun ? 'olmadı' : 'kod\nönerisi');
+      }
+    }
+
+    form.querySelectorAll<HTMLInputElement>('input[name="tur"]').forEach((r) => r.addEventListener('change', () => {
+      dosyaGir.accept = r.dataset.uzanti ?? '';
+      onizle();
+    }));
+    dosyaGir.addEventListener('change', onizle);
+    ['dragenter', 'dragover'].forEach((o) => dosyaAlan.addEventListener(o, () => dosyaAlan.classList.add('uzerinde')));
+    ['dragleave', 'drop'].forEach((o) => dosyaAlan.addEventListener(o, () => dosyaAlan.classList.remove('uzerinde')));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-ekran]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-ekran]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const dikey = b.dataset.ekran === 'dikey';
+      cerceve.classList.toggle('dikey', dikey);
+      ekranNot.textContent = dikey
+        ? '240x280, gelecek sürümün dikey ekranı. Önizleme ekranı doldurur, taşan kenar görünmez.'
+        : '128x128. Önizleme ekranı doldurur, taşan kenar görünmez.';
+    }));
+
+    function etiketler(): string[] {
+      return [...new Set(etiketAlan.value.split(',').map(etiketSadelestir).filter(Boolean))].slice(0, ETIKET.enCok);
+    }
+    etiketAlan.addEventListener('input', () => {
+      etiketOn.replaceChildren(...etiketler().map((e) => Object.assign(document.createElement('span'), { textContent: `#${e}` })));
+    });
+
+    if (!canli) {
+      form.addEventListener('submit', (e) => e.preventDefault());
+      return;
+    }
+
+    void oturum().then((ben) => {
+      if (!ben) {
+        gonder.disabled = true;
+        gonder.textContent = 'Yüklemek için giriş yap';
+        const a = document.createElement('a');
+        a.href = u(`/giris?donus=${encodeURIComponent(location.pathname)}`);
+        a.textContent = 'Giriş yap';
+        durum.replaceChildren('Yükleme hesap ister. ', a, '.');
+      }
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const v = new FormData(form);
+      const baslik = String(v.get('baslik') ?? '').trim();
+      const sorunlar: string[] = [];
+      if (!gecerliDosya) sorunlar.push(dosyaDenetle() || 'Dosya seç.');
+      if (baslik.length < BASLIK.enAz) sorunlar.push('Başlık yaz.');
+      if (!v.get('yas')) sorunlar.push('Yaş onayını seç.');
+      if (!v.get('hak') || !v.get('kisiYok')) sorunlar.push('İki onay kutusunu da işaretle.');
+      if (sorunlar.length) { durum.textContent = sorunlar.join(' '); return; }
+      gonder.disabled = true;
+      durum.textContent = 'Yükleniyor...';
+      try {
+        const f = gecerliDosya!;
+        const r = await api.yuklemeBaslat({
+          tur: secTur().value, baslik, aciklama: String(v.get('aciklama') ?? ''), etiketler: etiketler(),
+          lisans: String(v.get('lisans')), yas: v.get('yas') === 'veli' ? 'veli' : '16+', hak: true, kisiYok: true,
+          boyut: f.size, mime: f.type,
+        });
+        await api.dosyaGonder(r.yukleme.adres, f);
+        form.reset();
+        onizle();
+        durum.textContent = 'Yüklendi. Şimdi otomatik taramada; inceleme bitince profilinde görünür.';
+      } catch (e) {
+        durum.textContent = e instanceof Error ? e.message : 'Yükleme olmadı.';
+      } finally {
+        gonder.disabled = false;
+      }
+    });
+  }
+</script>

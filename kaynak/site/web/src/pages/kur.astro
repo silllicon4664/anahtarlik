@@ -1,0 +1,70 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Cihaz from '../components/Cihaz.astro';
+import { AYAR, u } from '../veri/ayar';
+---
+<Taban baslik="Hediyeni telefonuna bağla" aciklama="Dijital Kıpır'ın Android uygulamasını indir ve kur." zemin="gunes" gizli={true}>
+<main class="kur">
+  <section class="kap ust-alan">
+    <div class="sol">
+      <h1>Hediyeni telefonuna bağla</h1>
+      <p class="giris">Fotoğraf ve GIF göndermek için bir kez kurman yeter.</p>
+      <div class="sira"><a class="dugme" href={AYAR.apk}>Android için indir ({AYAR.apkBoyut})</a></div>
+      <p class="not iphone">iPhone sürümü şimdilik yok.</p>
+
+      <ol class="akis">
+        <li><b>İnen dosyayı aç</b><span>İndirme bitince çıkan bildirime dokun ya da İndirilenler klasöründen “Anahtarlik.apk”yı aç.</span></li>
+        <li><b>İzin isterse ver</b><span>Telefon “bu kaynaktan izin ver” ya da “yine de yükle” derse onayla; Play Store dışından kurulan her uygulamada çıkar. <a href={u('/yardim#kurulum')}>Adım adım</a></span></li>
+        <li><b>Kıpır'a bağlan</b><span>Uygulamayı aç; Kıpır'ın ekranındaki Wi-Fi QR’ını okut ya da ağ adını seç.</span></li>
+      </ol>
+      <p class="not">Takıldın mı? <a href={u('/yardim')}>Yardım sayfası</a> en sık sorunları adım adım anlatıyor.</p>
+    </div>
+    <div class="sag">
+      <Cihaz id="lav" ad="Lav lambası" boyut={280} tembel={false} />
+    </div>
+  </section>
+
+  <section class="sonra" aria-labelledby="sonra">
+    <div class="kap">
+      <h2 id="sonra">Kurduktan sonra</h2>
+      <p>Kendi fotoğrafını ve GIF'lerini gönderebilir, kendi kendine akan canlı ekranları ve saatleri Kıpır'ına kurabilirsin.</p>
+      <div class="sira">
+        <a class="dugme acik" href={u('/kesfet')}>Canlı ekranları keşfet</a>
+        <a class="dugme acik" href={u('/')}>Kıpır neler yapar?</a>
+      </div>
+      <p class="not ozet">Dosyanın SHA-256 özeti: <code>{AYAR.apkSha256}</code></p>
+    </div>
+  </section>
+</main>
+</Taban>
+
+<style>
+  .ust-alan {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px);
+    align-items: center; padding-top: clamp(16px, 4vw, 48px); padding-bottom: clamp(48px, 7vw, 96px);
+  }
+  h1 { font-size: var(--b1); line-height: 0.92; margin-bottom: 16px; max-width: 12ch; }
+  .giris { color: var(--murekkep); margin-bottom: 22px; }
+  .dugme { font-size: 20px; padding: 18px 28px; }
+  .iphone { margin: 12px 0 0; color: var(--murekkep); }
+  .akis { margin-top: 28px; }
+  .akis li { display: grid; gap: 4px; }
+  .akis b { font: 600 20px/1.2 var(--baslik); }
+  .sag { display: grid; place-items: center; padding-top: 40px; isolation: isolate; }
+  .sag :global(.cihaz) { transform: rotate(4deg); }
+
+  .sonra { background: var(--seftali); padding: clamp(48px, 7vw, 88px) 0; isolation: isolate; }
+  .sonra h2 { margin-bottom: 14px; }
+  .sonra p { max-width: 56ch; }
+  .sonra .sira { margin: 24px 0 32px; }
+  .ozet { margin: 0; color: var(--murekkep); }
+  .ozet code { font-size: 16px; overflow-wrap: anywhere; word-break: break-all; }
+  .not { font-size: 16px; }
+
+  @media (max-width: 760px) {
+    .ust-alan { grid-template-columns: 1fr; }
+    h1 { font-size: clamp(40px, 11vw, 64px); }
+    .sag { padding-top: 24px; }
+    .sag :global(.cihaz) { --boy: 220px !important; }
+  }
+</style>

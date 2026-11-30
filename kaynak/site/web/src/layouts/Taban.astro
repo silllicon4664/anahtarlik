@@ -1,0 +1,50 @@
+---
+// Ortak düzen: baş bilgileri, üst menü, alt bilgi. Her sayfa bunu kullanır.
+import '../styles/tokens.css';
+import '../styles/taban.css';
+import Ust from '../components/Ust.astro';
+import Alt from '../components/Alt.astro';
+import { AYAR } from '../veri/ayar';
+
+interface Props {
+  baslik: string;
+  aciklama: string;
+  /** sayfa zemini (belirteç adı): krem, gunes, seftali ... */
+  zemin?: string;
+  /** arama motorları ve paylaşım dışı (QR kurulum sayfası) */
+  gizli?: boolean;
+  /** ana sayfa: menü zeminin üstünde süzülür */
+  ust?: 'normal' | 'saydam';
+}
+const { baslik, aciklama, zemin = 'krem', gizli = false, ust = 'normal' } = Astro.props;
+// Önizleme yayını (PUBLIC_ONIZLEME=1): hiçbir sayfa arama motoruna girmez.
+const onizleme = import.meta.env.PUBLIC_ONIZLEME === '1';
+const tamBaslik = Astro.url.pathname === import.meta.env.BASE_URL ? `${AYAR.siteAdi}: ${baslik}` : `${baslik} | ${AYAR.siteAdi}`;
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tamBaslik}</title>
+  <meta name="description" content={aciklama} />
+  {(gizli || onizleme) && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="theme-color" content="#ffc933" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta property="og:title" content={baslik} />
+  <meta property="og:description" content={aciklama} />
+  <meta property="og:locale" content="tr_TR" />
+  <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+</head>
+<body style={`--sayfa-zemin: var(--${zemin}); background: var(--sayfa-zemin)`}>
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+  <Ust saydam={ust === 'saydam'} gizli={gizli} />
+  <div id="icerik"><slot /></div>
+  <Alt />
+</body>
+</html>
+
+<style is:global>
+  .atla { position: absolute; left: -9999px; top: 8px; z-index: 50; background: var(--murekkep); color: var(--kagit); padding: 10px 14px; border-radius: 10px; }
+  .atla:focus { left: 12px; }
+</style>

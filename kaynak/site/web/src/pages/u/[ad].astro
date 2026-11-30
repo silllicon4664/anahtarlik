@@ -1,0 +1,20 @@
+---
+// /u/<ad>/: derlemede basılan profiller. Bugün yalnız resmî hesap (kipir). Topluluk profilleri: /u/?ad=
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import ProfilSayfa from '../../components/atolye/ProfilSayfa.astro';
+import ProfilDuzenle from '../../components/atolye/ProfilDuzenle.astro';
+import { YAZARLAR, type Yazar } from '../../veri/atolye';
+
+export function getStaticPaths() {
+  return Object.values(YAZARLAR).map((yazar) => ({ params: { ad: yazar.ad }, props: { yazar } }));
+}
+const { yazar } = Astro.props as { yazar: Yazar };
+// Vitrin: profil sahibinin seçtiği 3 iş (resmî hesap için ekip seçimi: uygulamada hazır olanlardan)
+const VITRIN: Record<string, string[]> = { kipir: ['sarkac', 'mantar', 'saat'] };
+---
+<Taban baslik={`${yazar.gorunen} (@${yazar.ad})`} aciklama={yazar.tanitim}>
+  <Duyuru kisa />
+  <ProfilSayfa yazar={yazar} vitrin={VITRIN[yazar.ad] ?? []} />
+  <ProfilDuzenle />
+</Taban>

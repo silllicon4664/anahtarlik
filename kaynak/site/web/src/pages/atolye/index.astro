@@ -1,0 +1,374 @@
+---
+// /atolye/: Steam Workshop gibi gezinme. Sekme, tür, etiket, arama, zaman aralığı.
+// Sunucu yokken: yalnız resmî işler (Kıpır ekibi), süzme tarayıcıda. PUBLIC_API varken: liste sunucudan.
+import Taban from '../../layouts/Taban.astro';
+import IsKart from '../../components/atolye/IsKart.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import BosEkran from '../../components/atolye/BosEkran.astro';
+import { u } from '../../veri/ayar';
+import { SIRALI_ISLER, YAZARLAR, RESMI, SEKMELER, ARALIKLAR, TURLER, TUM_ETIKETLER, kisaAd, type AtolyeIs } from '../../veri/atolye';
+
+const sablonIs: AtolyeIs = {
+  id: 'saat', baslik: '', alt: '', aciklama: '', tur: 'resim', durum: 'yayinda', yazar: 'kipir',
+  etiketler: [], kontrol: '', onizleme: '',
+};
+---
+<Taban baslik="Atölye" aciklama="Kıpır'ın ekranı için yapılan resimler, GIF'ler, saat kadranları ve oyunlar. Beğendiğini kendi Kıpır'ına gönder.">
+<Duyuru />
+<main class="atolye" data-atolye>
+  <section class="bas">
+    <div class="kap bas-ic">
+      <div>
+        <h1>Atölye</h1>
+        <p class="giris">Kıpır'ın ekranı için yapılan resimler, GIF'ler, saat kadranları ve oyunlar. Beğendiğini kendi Kıpır'ına gönder.</p>
+      </div>
+      <div class="sira bas-eylem">
+        <a class="dugme" href={u('/atolye/yukle')}>İş yükle</a>
+        <a class="dugme acik" href={u('/giris')}>Giriş yap</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="arac" aria-label="Süz ve sırala" data-arac>
+    <div class="kap">
+      <div class="arac-ust">
+        <div class="sekmeler" role="group" aria-label="Görünüm">
+          {SEKMELER.map((s, i) => <button type="button" class="sekme" data-sekme={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.ad}</button>)}
+        </div>
+        <div class="ara-sira">
+          <label class="ara">
+            <span class="gizli">İşlerde ara</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="2" /><path d="m10.5 10.5 3.6 3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <input type="search" name="q" placeholder="Ara: sarkaç, saat, doğa" autocomplete="off" data-ara />
+          </label>
+          <label class="secim">
+            <span>Zaman</span>
+            <select name="aralik" data-aralik>
+              {ARALIKLAR.map((a) => <option value={a.id}>{a.ad}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="suzgec">
+        <div class="cipler" role="group" aria-label="Tür">
+          <button type="button" class="cip" data-tur="" aria-pressed="true">Hepsi</button>
+          {TURLER.map((t) => <button type="button" class="cip" data-tur={t.id} aria-pressed="false">{t.ad}</button>)}
+        </div>
+        <div class="cipler etiketler" role="group" aria-label="Etiket">
+          {TUM_ETIKETLER.map((e) => <button type="button" class="cip etiket" data-etiket={kisaAd(e)} aria-pressed="false">#{e}</button>)}
+        </div>
+      </div>
+    </div>
+  </section>
+  <noscript><style is:inline>[data-arac]{display:none}</style></noscript>
+
+  <section class="liste" aria-labelledby="liste-baslik">
+    <div class="kap">
+      <div class="liste-ust">
+        <h2 id="liste-baslik" class="gizli">İşler</h2>
+        <p class="sayac" aria-live="polite" data-sayac>{SIRALI_ISLER.length} iş, hepsi Kıpır ekibinden</p>
+        <p class="sekme-not" data-sekme-not>{SEKMELER[0].bos}</p>
+      </div>
+
+      <ul class="izgara" data-izgara>
+        {SIRALI_ISLER.map((is) => <li class="is-li"><IsKart is={is} yazar={YAZARLAR[is.yazar] ?? RESMI} /></li>)}
+      </ul>
+
+      <BosEkran ekran={'0 iş\nburada'} zemin="seftali" gizli kimlik="bos-suzgec">
+        <h3 data-bos-baslik>Burada henüz iş yok.</h3>
+        <p data-bos-metin>Bu süzgece uyan iş yok. Başka bir tür ya da etiket dene; ilk işi de sen yükleyebilirsin.</p>
+        <div class="sira">
+          <a class="dugme" href={u('/atolye/yukle')}>İş yükle</a>
+          <button type="button" class="dugme acik" data-temizle>Süzgeci temizle</button>
+        </div>
+      </BosEkran>
+
+      <BosEkran ekran={'takip\nyok'} zemin="gunes" gizli kimlik="bos-takip">
+        <h3>Takip ettiğin kimse yok, daha.</h3>
+        <p>Beğendiğin yapımcının profilinde ya da işinde <b>Abone ol</b>'a dokun; yeni işleri burada toplanır.
+        Abonelik için giriş gerekiyor; giriş sunucu kurulunca açılacak.</p>
+        <div class="sira">
+          <a class="dugme" href={u('/giris')}>Giriş yap</a>
+          <a class="dugme acik" href={u('/u/kipir')}>Kıpır ekibinin profili</a>
+        </div>
+      </BosEkran>
+
+      <p class="daha" hidden data-daha-kap><button type="button" class="dugme acik" data-daha>Daha fazla göster</button></p>
+    </div>
+  </section>
+
+  <template data-is-sablon><li class="is-li"><IsKart is={sablonIs} yazar={RESMI} /></li></template>
+</main>
+</Taban>
+
+<style>
+  .bas { background: var(--gunes); padding: clamp(22px, 3vw, 36px) 0 clamp(22px, 2.6vw, 32px); }
+  .bas-ic { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; }
+  h1 { font-size: clamp(52px, 6.4vw, 92px); line-height: 0.84; letter-spacing: -0.045em; margin-bottom: 12px; }
+  .giris { color: var(--murekkep); margin: 0; max-width: 52ch; font-size: 19px; }
+  .bas-eylem { flex: none; }
+
+  .arac { background: var(--krem); border-bottom: 1px solid var(--cizgi); padding: 18px 0 14px; }
+  .arac-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  .sekmeler { display: flex; gap: 2px; flex-wrap: wrap; }
+  .sekme {
+    font: 600 18px/1 var(--baslik); color: var(--murekkep-2); background: none; border: 0; cursor: pointer;
+    padding: 12px 12px 14px; border-radius: 10px 10px 0 0; position: relative;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .sekme::after {
+    content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 4px; border-radius: 2px;
+    background: var(--murekkep); transform: scaleX(0); transition: transform 0.35s var(--yay);
+  }
+  .sekme:hover { color: var(--murekkep); background: color-mix(in srgb, var(--murekkep) 6%, transparent); }
+  .sekme[aria-pressed='true'] { color: var(--murekkep); }
+  .sekme[aria-pressed='true']::after { transform: scaleX(1); }
+
+  .ara-sira { display: flex; gap: 10px; align-items: center; }
+  .ara {
+    display: flex; align-items: center; gap: 8px; background: var(--kagit); border-radius: var(--r1);
+    padding: 0 14px; box-shadow: inset 0 0 0 1.5px var(--cizgi); width: 280px; max-width: 100%;
+  }
+  .ara:focus-within { box-shadow: inset 0 0 0 2px var(--murekkep); }
+  .ara svg { width: 16px; height: 16px; flex: none; color: var(--murekkep-2); }
+  .ara input { border: 0; background: none; font: 400 17px/1 var(--govde); color: var(--murekkep); padding: 12px 0; width: 100%; outline: none; }
+  .ara input::placeholder { color: var(--murekkep-2); }
+  .secim { display: flex; align-items: center; gap: 8px; font-size: var(--kucuk); color: var(--murekkep-2); }
+  .secim select {
+    font: 550 16px/1 var(--baslik); color: var(--murekkep); background: var(--kagit); border: 0; border-radius: var(--r1);
+    padding: 11px 14px; box-shadow: inset 0 0 0 1.5px var(--cizgi); cursor: pointer;
+  }
+  .secim select:focus-visible { outline: 3px solid var(--murekkep); outline-offset: 2px; }
+
+  .suzgec { display: grid; gap: 10px; margin-top: 14px; }
+  .cipler { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cip {
+    font: 550 16px/1 var(--baslik); color: var(--murekkep); background: var(--kagit); border: 0; cursor: pointer;
+    padding: 10px 15px; border-radius: var(--r1); box-shadow: inset 0 0 0 1.5px var(--cizgi);
+    transition: background-color 0.2s, color 0.2s, transform 0.3s var(--zip);
+  }
+  .cip:hover { box-shadow: inset 0 0 0 1.5px var(--murekkep); }
+  .cip:active { transform: scale(0.96); }
+  .cip[aria-pressed='true'] { background: var(--murekkep); color: var(--kagit); box-shadow: none; }
+  .etiket { font: 500 15px/1 var(--piksel); padding: 9px 12px; background: transparent; }
+
+  .liste { padding: 26px 0 clamp(64px, 9vw, 112px); }
+  .liste-ust { display: flex; align-items: baseline; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .sayac { margin: 0; font: 600 18px/1.3 var(--baslik); }
+  .sekme-not { margin: 0; font-size: var(--kucuk); color: var(--murekkep-2); }
+  .sekme-not:empty { display: none; }
+
+  .izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 18px; }
+  .izgara[hidden] { display: none; }
+  .is-li { display: grid; }
+  .is-li[hidden] { display: none; }
+  .daha { text-align: center; margin: 32px 0 0; }
+
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .sekmeler { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--ic) * -1); padding: 0 var(--ic); width: calc(100% + var(--ic) * 2); }
+    .sekme { white-space: nowrap; font-size: 17px; }
+    .ara-sira { width: 100%; flex-wrap: wrap; }
+    .ara { flex: 1 1 100%; width: auto; min-width: 0; }
+    .secim > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .etiketler { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--ic) * -1); padding: 2px var(--ic); width: calc(100% + var(--ic) * 2); }
+    .etiket { white-space: nowrap; }
+  }
+  @media (max-width: 560px) {
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .izgara :global(.cihaz) { --boy: 104px !important; }
+    .izgara :global(.sahne) { padding: 28px 8px 16px; }
+    .izgara :global(.govde) { padding: 12px 12px 12px; gap: 8px; }
+    .izgara :global(.is-kart h3) { font-size: 18px; }
+    .izgara :global(.alt) { display: none; }
+    .izgara :global(.eylem) { flex-wrap: wrap; }
+    .izgara :global(.gonder) { margin-left: 0; width: 100%; text-align: center; }
+    .izgara :global(.deneme) { margin-left: 0; text-align: left; }
+  }
+</style>
+
+<script>
+  import { api, canli, oturum } from '../../veri/atolye-api';
+  import { kartUret } from '../../components/atolye/istemci';
+
+  const kok = document.querySelector<HTMLElement>('[data-atolye]');
+  if (kok) baslat(kok);
+
+  function baslat(kok: HTMLElement) {
+    const izgara = kok.querySelector<HTMLUListElement>('[data-izgara]')!;
+    const sablon = kok.querySelector<HTMLTemplateElement>('[data-is-sablon]')!;
+    const sayac = kok.querySelector<HTMLElement>('[data-sayac]')!;
+    const sekmeNot = kok.querySelector<HTMLElement>('[data-sekme-not]')!;
+    const bosSuzgec = kok.querySelector<HTMLElement>('#bos-suzgec')!;
+    const bosTakip = kok.querySelector<HTMLElement>('#bos-takip')!;
+    const araKutu = kok.querySelector<HTMLInputElement>('[data-ara]')!;
+    const aralikSec = kok.querySelector<HTMLSelectElement>('[data-aralik]')!;
+    const dahaKap = kok.querySelector<HTMLElement>('[data-daha-kap]')!;
+    const NOTLAR: Record<string, string> = {
+      populer: 'Oylar sunucu açılınca sayılacak. Şimdilik en yeniler önde.',
+      gonderilen: 'Gönderim sayıları sunucu açılınca tutulacak. Şimdilik en yeniler önde.',
+    };
+    const TUR_AD: Record<string, string> = { resim: 'resim', gif: 'GIF', saat: 'saat kadranı', oyun: 'oyun' };
+
+    const p = new URLSearchParams(location.search);
+    const durum = {
+      sekme: p.get('sekme') ?? 'populer',
+      tur: p.get('tur') ?? '',
+      etiket: p.get('etiket') ?? '',
+      q: p.get('q') ?? '',
+      aralik: p.get('aralik') ?? 'tum',
+    };
+    araKutu.value = durum.q;
+    aralikSec.value = durum.aralik;
+    let imlec: string | null = null;
+
+    const statikKartlar = [...izgara.querySelectorAll<HTMLLIElement>('.is-li')];
+
+    function dugmeleriYaz() {
+      kok.querySelectorAll<HTMLButtonElement>('[data-sekme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekme === durum.sekme)));
+      kok.querySelectorAll<HTMLButtonElement>('button[data-tur]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tur === durum.tur)));
+      kok.querySelectorAll<HTMLButtonElement>('button[data-etiket]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.etiket === durum.etiket)));
+      aralikSec.disabled = durum.sekme === 'yeni' || durum.sekme === 'takip';
+    }
+
+    function adresiYaz() {
+      const q = new URLSearchParams();
+      if (durum.sekme !== 'populer') q.set('sekme', durum.sekme);
+      if (durum.tur) q.set('tur', durum.tur);
+      if (durum.etiket) q.set('etiket', durum.etiket);
+      if (durum.q) q.set('q', durum.q);
+      if (durum.aralik !== 'tum') q.set('aralik', durum.aralik);
+      const s = q.toString();
+      history.replaceState(null, '', s ? `?${s}` : location.pathname);
+    }
+
+    function bosGoster(sayi: number) {
+      bosSuzgec.hidden = sayi > 0;
+      if (sayi === 0) {
+        const baslik = bosSuzgec.querySelector<HTMLElement>('[data-bos-baslik]')!;
+        const metin = bosSuzgec.querySelector<HTMLElement>('[data-bos-metin]')!;
+        if (durum.tur && !durum.etiket && !durum.q && durum.aralik === 'tum') {
+          baslik.textContent = `Burada henüz ${TUR_AD[durum.tur] ?? 'iş'} yok.`;
+          metin.textContent = 'İlk yükleyen sen olabilirsin. Yükleme sunucu kurulunca açılacak; o zamana kadar hazırlanabilirsin.';
+        } else if (durum.aralik !== 'tum') {
+          baslik.textContent = 'Bu aralıkta yeni iş yok.';
+          metin.textContent = 'Zaman aralığını genişlet ya da süzgeci temizle.';
+        } else {
+          baslik.textContent = 'Aradığına uyan iş yok.';
+          metin.textContent = 'Başka bir kelime, tür ya da etiket dene.';
+        }
+      }
+    }
+
+    // ---- Sunucu yokken: gömülü resmî işleri süz ve sırala ----
+    function statikUygula() {
+      const takip = durum.sekme === 'takip';
+      bosTakip.hidden = !takip;
+      izgara.hidden = takip;
+      sekmeNot.textContent = takip ? '' : NOTLAR[durum.sekme] ?? '';
+      if (takip) {
+        bosSuzgec.hidden = true;
+        sayac.textContent = 'Takip ettiklerin';
+        return;
+      }
+      const simdi = Date.now();
+      const gun = durum.aralik === 'hafta' ? 7 : durum.aralik === 'ay' ? 30 : 0;
+      const q = durum.q.trim().toLocaleLowerCase('tr');
+      const uyan = statikKartlar.filter((li) => {
+        const k = li.querySelector<HTMLElement>('.is-kart')!.dataset;
+        if (durum.tur && k.tur !== durum.tur) return false;
+        if (durum.etiket && !(k.etiketler ?? '').split(' ').includes(durum.etiket)) return false;
+        if (q && !(k.ara ?? '').includes(q)) return false;
+        if (gun && durum.sekme !== 'yeni') {
+          if (!k.eklendi) return false;
+          if (simdi - Date.parse(k.eklendi) > gun * 86400000) return false;
+        }
+        return true;
+      });
+      // Sayı yok: bütün sekmeler en yeni önde (yayındakiler, sonra kartta denenenler). Sıra gömülü listede zaten böyle.
+      statikKartlar.forEach((li) => { li.hidden = !uyan.includes(li); });
+      sayac.textContent = `${uyan.length} iş${uyan.length ? ', hepsi Kıpır ekibinden' : ''}`;
+      bosGoster(uyan.length);
+    }
+
+    // ---- Sunucu varken ----
+    let istekNo = 0;
+    async function canliUygula(ekle = false) {
+      const no = ++istekNo;
+      bosTakip.hidden = true;
+      sekmeNot.textContent = '';
+      if (durum.sekme === 'takip' && !(await oturum())) {
+        izgara.hidden = true;
+        bosSuzgec.hidden = true;
+        bosTakip.hidden = false;
+        dahaKap.hidden = true;
+        sayac.textContent = 'Takip ettiklerin';
+        return;
+      }
+      izgara.hidden = false;
+      izgara.setAttribute('aria-busy', 'true');
+      try {
+        const yanit = await api.isler({ ...durum, imlec: ekle ? imlec ?? undefined : undefined });
+        if (no !== istekNo) return;
+        if (!ekle) izgara.replaceChildren();
+        for (const is of yanit.isler) izgara.append(kartUret(sablon, is));
+        imlec = yanit.sonraki;
+        dahaKap.hidden = !imlec;
+        const toplam = izgara.children.length;
+        sayac.textContent = `${toplam}${imlec ? '+' : ''} iş`;
+        bosGoster(toplam);
+        if (durum.sekme === 'takip' && toplam === 0) {
+          bosSuzgec.hidden = true;
+          bosTakip.hidden = false;
+        }
+      } catch {
+        if (no !== istekNo) return;
+        // Sunucuya ulaşılamadı: gömülü resmî listeye dön
+        izgara.replaceChildren(...statikKartlar);
+        statikUygula();
+        sekmeNot.textContent = 'Sunucuya şu an ulaşılamıyor; yalnız resmî işler gösteriliyor.';
+      } finally {
+        izgara.removeAttribute('aria-busy');
+      }
+    }
+
+    function uygula() {
+      dugmeleriYaz();
+      adresiYaz();
+      if (canli) void canliUygula();
+      else statikUygula();
+    }
+
+    kok.querySelectorAll<HTMLButtonElement>('[data-sekme]').forEach((b) => b.addEventListener('click', () => { durum.sekme = b.dataset.sekme!; uygula(); }));
+    kok.querySelectorAll<HTMLButtonElement>('button[data-tur]').forEach((b) => b.addEventListener('click', () => {
+      durum.tur = b.dataset.tur!;
+      if (durum.sekme === 'takip') durum.sekme = 'populer';
+      uygula();
+    }));
+    kok.querySelectorAll<HTMLButtonElement>('button[data-etiket]').forEach((b) => b.addEventListener('click', () => {
+      durum.etiket = durum.etiket === b.dataset.etiket ? '' : b.dataset.etiket!;
+      if (durum.sekme === 'takip') durum.sekme = 'populer';
+      uygula();
+    }));
+    aralikSec.addEventListener('change', () => { durum.aralik = aralikSec.value; uygula(); });
+    let zamanlayici = 0;
+    araKutu.addEventListener('input', () => {
+      clearTimeout(zamanlayici);
+      zamanlayici = window.setTimeout(() => {
+        durum.q = araKutu.value.slice(0, 60);
+        if (durum.sekme === 'takip') durum.sekme = 'populer';
+        uygula();
+      }, canli ? 300 : 120);
+    });
+    kok.querySelector('[data-temizle]')?.addEventListener('click', () => {
+      Object.assign(durum, { tur: '', etiket: '', q: '', aralik: 'tum' });
+      araKutu.value = '';
+      aralikSec.value = 'tum';
+      uygula();
+    });
+    kok.querySelector('[data-daha]')?.addEventListener('click', () => void canliUygula(true));
+
+    uygula();
+  }
+</script>

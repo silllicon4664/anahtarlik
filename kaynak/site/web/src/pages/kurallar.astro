@@ -1,0 +1,63 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Topluluk kuralları" aciklama="Kıpır topluluğunda neyi paylaşabilirsin, neyi paylaşamazsın." zemin="seftali">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Topluluk kuralları</h1>
+<p class="giris">Burada her yaştan insan var; Kıpır çoğu zaman hediye olarak birinin cebine giriyor. Paylaştığın her şey herkese açık olur.
+Kısa kural: <b>bir çocuğun yanında gösteremeyeceğin şeyi paylaşma.</b></p>
+<p class="guncel">Son güncelleme: <Ayar alan="guncelleme" /></p>
+
+<h2>Paylaşabileceklerin</h2>
+<ul>
+<li>Kendi çektiğin manzara, eşya, hayvan, yemek fotoğrafları</li>
+<li>Kendi çizdiğin piksel çizimler, GIF'ler, animasyonlar</li>
+<li>Kendi yaptığın saat kadranları ve sahneler</li>
+<li>Oyun ve canlı ekran fikirleri, önerileri</li>
+</ul>
+
+<h2>Kesinlikle yasak (hesapsız, uyarısız kaldırılır)</h2>
+<ul>
+<li><b>Çocukların istismarı ya da cinselleştirilmesi.</b> Böyle bir içerik görülürse yetkili makamlara bildirilir. Sıfır tolerans.</li>
+<li>Çıplaklık, cinsel içerik, cinsel ima taşıyan pozlar</li>
+<li>Kan, vahşet, kendine zarar vermeyi özendiren içerik</li>
+<li>Nefret söylemi, aşağılama, taciz; bir kişiyi ya da grubu hedef alan içerik</li>
+<li>Uyuşturucu, silah, kumar özendiren içerik</li>
+<li>Yasa dışı her şey</li>
+</ul>
+
+<h2>Kişiler ve gizlilik</h2>
+<ul>
+<li><b>İzni olmayan kişilerin fotoğrafı yok.</b> Topluluğa yüz, okul formalı çocuk, plaka, ev adresi, kimlik ya da telefon numarası görünen fotoğraf yükleme.
+Arkadaşının fotoğrafını kendi Kıpır'ına koymak serbest; bu yalnız senin cihazında kalır, topluluğa gitmez.</li>
+<li>Takma adında gerçek adını, okulunu ya da şehrini kullanmak zorunda değilsin; önermiyoruz da.</li>
+</ul>
+
+<h2>Telif hakkı</h2>
+<ul>
+<li>Yalnız kendi yaptığın ya da kullanma iznin olan şeyleri paylaş.</li>
+<li>Dizi, film, anime, oyun karakterlerinin <b>resmi görselleri</b> ve markalı logolar kaldırılabilir. Kendi çizdiğin hayran çizimi (fan art) genelde serbesttir; hak sahibi isterse kaldırılır.</li>
+<li>Oyun ROM'ları ve telifli oyun dosyaları yasak.</li>
+<li>Hakkının çiğnendiğini düşünüyorsan: <a href={u('/bildir')}>içerik bildir</a>.</li>
+</ul>
+
+<h2>Spam ve hile</h2>
+<ul>
+<li>Aynı şeyi defalarca yükleme, reklam ve bağlantı yığma yok.</li>
+<li>Başkasının eserini kendininmiş gibi yükleme.</li>
+<li>Beğeni ya da sayı şişirmeye çalışma.</li>
+</ul>
+
+<h2>Kural çiğnenirse</h2>
+<ol>
+<li>İçerik yayından kaldırılır.</li>
+<li>Tekrarında o cihazdan ve takma addan gelen yüklemeler durdurulur.</li>
+<li>Yasa dışı içerikte kayıtlar yetkili makamlarla paylaşılır.</li>
+</ol>
+<p>Bir karara itiraz edebilirsin: <a href={u('/bildir#itiraz')}>itiraz yolu</a>. Denetimin nasıl yapıldığını <a href={u('/guvenlik')}>Güvenlik ve denetim</a> sayfası anlatıyor.</p>
+</div>
+</main>
+</Taban>

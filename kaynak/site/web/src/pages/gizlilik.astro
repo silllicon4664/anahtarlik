@@ -1,0 +1,104 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Gizlilik Politikası ve KVKK Aydınlatma Metni" aciklama="Kıpır uygulaması ve topluluk sitesinde hangi kişisel veriler, neden ve ne kadar süre işleniyor.">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
+<p class="giris">Kısaca: uygulama ve Kıpır bulut hesabı olmadan çalışır; fotoğrafların telefonunla Kıpır'ın arasında kalır.
+Kişisel veri yalnız topluluğa bir şey yüklediğinde ya da bize yazdığında, en az ölçüde işlenir. Reklam ve takip yok.</p>
+<p class="guncel">Son güncelleme: <Ayar alan="guncelleme" /></p>
+
+<nav class="icindekiler" aria-label="Bölümler"><b>Bu metinde</b><ol>
+<li><a href="#sorumlu">Veri sorumlusu</a></li>
+<li><a href="#uygulama">Uygulama ve Kıpır</a></li>
+<li><a href="#site">Siteyi gezerken</a></li>
+<li><a href="#topluluk">Topluluğa yükleme yaparken</a></li>
+<li><a href="#aktarim">Kimlere ve hangi ülkeye aktarılır</a></li>
+<li><a href="#sure">Saklama süreleri</a></li>
+<li><a href="#haklar">Hakların ve başvuru</a></li>
+<li><a href="#cocuk">Çocuklar</a></li>
+<li><a href="#ihlal">Güvenlik ve veri ihlali</a></li>
+</ol></nav>
+
+<h2 id="sorumlu">1. Veri sorumlusu</h2>
+<p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu: <Ayar alan="sorumlu" />, <Ayar alan="adres" />.
+İletişim: <Ayar alan="eposta" />.</p>
+
+<h2 id="uygulama">2. Uygulama ve Kıpır</h2>
+<ul>
+<li><b>Fotoğraf, GIF, video:</b> Telefonunda işlenir ve Wi-Fi üzerinden doğrudan Kıpır'a gönderilir. Bize ya da bir sunucuya gitmez.</li>
+<li><b>Konum izni:</b> Android, yakındaki Wi-Fi ağlarını (Kıpır'ın ağını) görmek için konum izni ister. Konumun okunmaz, saklanmaz, gönderilmez.</li>
+<li><b>Wi-Fi ağ adları ve şifreleri:</b> Kıpır'ın ev ağına bağlanabilmesi için telefonda ve Kıpır'ın kendi belleğinde tutulur, bize gönderilmez.</li>
+<li><b>Ekran paylaşımı, müzik kapağı:</b> Açtığında telefonunda işlenir, yalnız Kıpır'a gider.</li>
+<li><b>Katalog indirme:</b> Oyun ve yazılım listesi indirilirken barındırma sağlayıcısı (GitHub) teknik olarak IP adresini görür; biz bu kaydı tutmuyoruz.</li>
+<li><b>Puan ve seviye:</b> Yalnız telefonunda tutulur.</li>
+</ul>
+
+<h2 id="site">3. Siteyi gezerken</h2>
+<p>Bu site çerez kullanmaz, analitik ya da reklam aracı içermez, dış kaynaktan yazı tipi yüklemez.
+Barındırma sağlayıcısı (şu an GitHub Pages) sayfayı sunarken teknik olarak IP adresini ve tarayıcı bilgisini kendi güvenlik kayıtlarında işleyebilir.</p>
+
+<h2 id="topluluk">4. Topluluğa yükleme yaparken</h2>
+<div class="tablo">
+<table>
+<thead><tr><th>Veri</th><th>Amaç</th><th>Hukuki sebep (KVKK md. 5)</th></tr></thead>
+<tbody>
+<tr><td>Takma ad</td><td>İşini “yapan” olarak göstermek</td><td>Sözleşmenin ifası (topluluk hizmeti)</td></tr>
+<tr><td>Yüklediğin dosya ve açıklaması</td><td>Yayınlamak, denetlemek</td><td>Sözleşmenin ifası; denetim için meşru menfaat</td></tr>
+<tr><td>E-posta (isteğe bağlı)</td><td>Onay/ret ve itiraz bildirimi</td><td>Sözleşmenin ifası</td></tr>
+<tr><td>IP adresi, işlem zamanı, cihaz kimliği (rastgele, uygulamanın ürettiği)</td><td>Yasal kayıt yükümlülüğü, kötüye kullanımı engellemek</td><td>Kanunlarda açıkça öngörülmesi (5651); meşru menfaat</td></tr>
+<tr><td>Görüntü parmak izi (algısal özet)</td><td>Kaldırılan içeriğin yeniden yüklenmesini engellemek</td><td>Meşru menfaat</td></tr>
+</tbody>
+</table>
+</div>
+<p>Yüklenen dosyalar otomatik içerik taramasından geçer (bkz. <a href={u('/guvenlik')}>Güvenlik ve denetim</a>). Bu tarama hakkında tek başına sonuç doğuran bir karar verilmez; şüpheli durumda bir insan bakar.
+Kişi fotoğrafı yüklemek kurallara aykırıdır; yine de yüklenmişse kaldırılır.</p>
+
+<h2 id="aktarim">5. Kimlere ve hangi ülkeye aktarılır</h2>
+<ul>
+<li><b>Barındırma ve depolama:</b> GitHub (site ve dosyalar), Cloudflare (topluluk yüklemeleri, denetim). Sunucuları yurt dışındadır.</li>
+<li><b>İçerik tarama hizmeti:</b> Yüklenen görsel, taranmak üzere bir görüntü sınıflandırma hizmetine gönderilebilir.</li>
+<li><b>Yetkili makamlar:</b> Yalnız kanuni zorunlulukta ya da yasa dışı içerik bildiriminde.</li>
+</ul>
+<p>Yurt dışına aktarım KVKK md. 9'daki usule göre yapılır. <mark class="eksik">[hukukçu görüşüyle netleşecek: standart sözleşme mi, başka güvence mi]</mark></p>
+<p>Verilerin satılmaz, reklam için kullanılmaz.</p>
+
+<h2 id="sure">6. Saklama süreleri</h2>
+<div class="tablo">
+<table>
+<thead><tr><th>Veri</th><th>Süre</th></tr></thead>
+<tbody>
+<tr><td>Yayındaki iş, takma ad</td><td>Sen silinmesini isteyene ya da iş kaldırılana kadar</td></tr>
+<tr><td>Reddedilen yükleme</td><td>Karar + 30 gün (itiraz süresi), sonra silinir</td></tr>
+<tr><td>E-posta</td><td>Son yüklemenden 1 yıl sonra silinir</td></tr>
+<tr><td>IP ve işlem kayıtları</td><td>1 yıl</td></tr>
+<tr><td>Kaldırılan içeriğin parmak izi</td><td>Süresiz (görüntünün kendisi değil, geri çevrilemeyen özet)</td></tr>
+<tr><td>Yasa dışı içerik kayıtları</td><td>Yetkili makam süreci bitene kadar</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="haklar">7. Hakların ve başvuru (KVKK md. 11)</h2>
+<p>Verinin işlenip işlenmediğini öğrenme, bilgi isteme, amacını öğrenme, aktarıldığı kişileri bilme, düzeltilmesini ve silinmesini isteme,
+otomatik analiz sonucuna itiraz etme ve zararın giderilmesini isteme hakların var.
+Başvurunu <Ayar alan="eposta" /> adresine yaz; en geç <b>30 gün</b> içinde ücretsiz yanıtlanır. Yüklediğin işin silinmesi için takma adını ve işin adresini yazman yeter.</p>
+
+<h2 id="cocuk">8. Çocuklar</h2>
+<p>Uygulamayı ve siteyi her yaştan kişi kullanabilir. Topluluğa yükleme için 16 yaşından büyük olmak ya da veli izni gerekir.
+Çocuğunun yüklediği bir işin silinmesini istiyorsan bize yaz; kimlik istemeden kaldırırız.</p>
+
+<h2 id="ihlal">9. Güvenlik ve veri ihlali</h2>
+<p>Yüklemeler onaylanana kadar herkese kapalı alanda durur; yönetim erişimi iki aşamalı girişle korunur.
+Bir veri ihlali olursa Kişisel Verileri Koruma Kurulu'na 72 saat içinde, etkilenen kişilere en kısa sürede bildirilir.</p>
+</div>
+</main>
+</Taban>
+
+<style>
+  .tablo { overflow-x: auto; margin: 14px 0; }
+  .tablo table { margin: 0; overflow-wrap: break-word; hyphens: auto; }
+  @media (max-width: 480px) { .metin .tablo th, .metin .tablo td { padding: 8px 7px; } }
+</style>

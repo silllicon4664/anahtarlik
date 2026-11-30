@@ -1,0 +1,45 @@
+/* Anahtarlık: tasarım belirteçleri. Sıcak, parlak, oyuncu. Renk ve yazı tipi yalnız buradan. */
+@import '@fontsource-variable/fredoka/wdth.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/pixelify-sans/wght.css';
+
+:root {
+  /* Zeminler: her bölüm kendi düz rengi */
+  --krem: #fff4e2;
+  --gunes: #ffc933;
+  --mandalina: #ff7a2f;
+  --domates: #e8452c;
+  --ahududu: #b8264f;
+  --seftali: #ffc2a6;
+  --erik: #3b1530;
+  --murekkep: #2b1420;
+  --murekkep-2: #6a4656;
+  --kagit: #fffaf2;
+  --cizgi: rgb(43 20 32 / 0.14);
+  --kasa: #b9531f;
+  --ekran: #120d0a;
+  --eksik-zemin: #ffd9cc;
+  --eksik-yazi: #8a1f00;
+
+  /* Yazı */
+  --baslik: 'Fredoka Variable', 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --govde: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --piksel: 'Pixelify Sans Variable', ui-monospace, monospace;
+
+  /* Ölçek */
+  --dev: clamp(64px, 14vw, 220px);
+  --b1: clamp(44px, 7vw, 104px);
+  --b2: clamp(32px, 4.6vw, 64px);
+  --b3: clamp(22px, 2.4vw, 30px);
+  --metin: 18px;
+  --kucuk: 16px;
+
+  --kap: 1200px;
+  --ic: clamp(20px, 4vw, 48px);
+  --r1: 999px;
+  --r2: 22px;
+  --r3: 14px;
+
+  --yay: cubic-bezier(0.22, 1, 0.36, 1);
+  --zip: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

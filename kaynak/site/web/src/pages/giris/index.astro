@@ -1,0 +1,235 @@
+---
+// /giris/: giriş ve hesap açma. GitHub, Google ya da e-postaya gelen kod. İlk girişte takma ad + KVKK aydınlatma + yaş.
+// Sunucu yokken bütün düğmeler kapalı ve bunu açıkça söyler.
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import { u } from '../../veri/ayar';
+import { TAKMA_AD } from '../../../../sunucu/src/kurallar';
+
+const canli = !!import.meta.env.PUBLIC_API;
+const kapali = !canli;
+---
+<Taban baslik="Giriş" aciklama="Kıpır Atölye'sine gir: oy ver, abone ol, yorum yaz, işini yükle. Gezmek için hesap gerekmez.">
+<Duyuru kisa />
+<main class="giris-sayfa" data-giris>
+  <div class="kap duzen">
+    <section class="sol" aria-labelledby="giris-baslik">
+      <h1 id="giris-baslik">Atölye'ye gir</h1>
+      <p class="giris">Oy vermek, abone olmak, yorum yazmak ve iş yüklemek için. Gezmek ve Kıpır'ına göndermek için hesap gerekmez.</p>
+
+      <div class="adim" data-adim="giris">
+        <fieldset class="yollar" disabled={kapali}>
+          <legend class="gizli">Giriş yolu</legend>
+          <button type="button" class="yol" data-saglayici="github">
+            <span>GitHub ile gir</span>
+          </button>
+          <button type="button" class="yol" data-saglayici="google">
+            <span>Google ile gir</span>
+          </button>
+        </fieldset>
+
+        <p class="ya-da"><span>ya da e-postana gelen kodla</span></p>
+
+        <form class="eposta" data-eposta-form>
+          <fieldset disabled={kapali}>
+            <legend class="gizli">E-posta ile giriş</legend>
+            <label class="alan" data-eposta-alan>E-posta adresin
+              <input type="email" name="eposta" autocomplete="email" required placeholder="ornek@posta.com" />
+            </label>
+            <label class="alan" data-kod-alan hidden>E-postana gelen 6 haneli kod
+              <input type="text" name="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" />
+            </label>
+            <button type="submit" class="dugme" data-eposta-dugme>{kapali ? 'Giriş sunucu kurulunca açılacak' : 'Kod gönder'}</button>
+          </fieldset>
+        </form>
+        <p class="durum" role="status" data-durum>{kapali ? 'Şu an hiçbir hesap yok ve giriş kapalı. Açılınca bu sayfa çalışır.' : ''}</p>
+      </div>
+
+      <form class="adim kayit" data-adim="kayit" data-kayit-form hidden>
+        <h2>Son adım: takma adın</h2>
+        <p>İlk kez geldin. Herkesin göreceği bir takma ad seç; gerçek adını, okulunu, şehrini yazma.</p>
+        <label class="alan">Takma ad
+          <input type="text" name="ad" required minlength={TAKMA_AD.enAz} maxlength={TAKMA_AD.enCok} pattern="[a-z0-9][a-z0-9-]*[a-z0-9]" autocomplete="nickname" placeholder="piksel-kedi" data-ad />
+          <span class="ipucu" data-ad-durum>{TAKMA_AD.enAz}-{TAKMA_AD.enCok} karakter: küçük harf, rakam, tire.</span>
+        </label>
+        <fieldset class="onay">
+          <legend>Yaşın</legend>
+          <label class="secenek"><input type="radio" name="yas" value="16+" required /> <span>16 yaşından büyüğüm.</span></label>
+          <label class="secenek"><input type="radio" name="yas" value="veli" /> <span>16 yaşından küçüğüm, velimin izni var.</span></label>
+        </fieldset>
+        <label class="secenek"><input type="checkbox" name="kvkk" required /> <span><a href={u('/gizlilik')}>Aydınlatma metnini</a> okudum; takma adımın ve işlerimin herkese açık olacağını biliyorum.</span></label>
+        <button type="submit" class="dugme">Hesabı aç</button>
+        <p class="durum" role="status" data-kayit-durum></p>
+      </form>
+    </section>
+
+    <aside class="sag" aria-labelledby="ne-tutulur">
+      <h2 id="ne-tutulur">Ne tutuyoruz, ne tutmuyoruz</h2>
+      <dl class="veri">
+        <div><dt>Takma ad ve profil</dt><dd>Herkese açık. Gerçek adın istenmez.</dd></div>
+        <div><dt>E-posta</dt><dd>Yalnız giriş kodu ve hesabınla ilgili önemli bildirim için. Kimseye görünmez, satılmaz.</dd></div>
+        <div><dt>GitHub ya da Google</dt><dd>Yalnız hesap kimliği ve doğrulanmış e-posta. Şifren bize hiç gelmez.</dd></div>
+        <div><dt>IP adresi ve zaman</dt><dd>Yasa gereği (5651) 1 yıl saklanır, sonra kendiliğinden silinir.</dd></div>
+        <div><dt>Çerez</dt><dd>Yalnız oturumu açık tutan zorunlu çerez. Reklam ve izleme yok.</dd></div>
+        <div><dt>Hesabı silersen</dt><dd>Profilin, işlerin, yorumların, oyların silinir. IP kaydı yasal süre dolunca.</dd></div>
+      </dl>
+      <p class="not">Ayrıntılar <a href={u('/gizlilik')}>Gizlilik (KVKK)</a> ve <a href={u('/kosullar')}>Kullanım koşulları</a> sayfalarında. Yükleme 16 yaş ve üstü ya da veli izniyle.</p>
+    </aside>
+  </div>
+</main>
+</Taban>
+
+<style>
+  .giris-sayfa { padding: clamp(28px, 5vw, 64px) 0 clamp(64px, 9vw, 112px); }
+  .duzen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: start; }
+  h1 { font-size: clamp(44px, 5.6vw, 80px); line-height: 0.9; letter-spacing: -0.04em; margin-bottom: 14px; }
+  .giris { max-width: 46ch; margin-bottom: 28px; }
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .adim { display: grid; gap: 16px; max-width: 460px; }
+  .adim[hidden] { display: none; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .yollar { display: grid; gap: 10px; }
+  .yol {
+    display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; cursor: pointer;
+    font: 600 18px/1 var(--baslik); color: var(--murekkep); background: var(--kagit); border: 0;
+    padding: 14px 18px; border-radius: var(--r1); box-shadow: inset 0 0 0 2px var(--murekkep);
+    transition: transform 0.35s var(--zip), background-color 0.2s;
+  }
+  .yol:hover:not(:disabled) { transform: translateY(-2px); background: var(--gunes); }
+  .yol:active:not(:disabled) { transform: scale(0.98); }
+  fieldset:disabled .yol, fieldset:disabled .dugme { cursor: not-allowed; }
+  fieldset:disabled .yol { box-shadow: inset 0 0 0 2px var(--cizgi); color: var(--murekkep-2); }
+  fieldset:disabled .dugme { background: var(--murekkep-2); transform: none; }
+
+  .ya-da { display: flex; align-items: center; gap: 12px; margin: 4px 0; font-size: 15px; color: var(--murekkep-2); }
+  .ya-da::before, .ya-da::after { content: ''; flex: 1; height: 1px; background: var(--cizgi); }
+  .eposta fieldset { display: grid; gap: 12px; }
+  .alan { display: grid; gap: 6px; font: 600 17px/1.2 var(--baslik); }
+  .alan[hidden] { display: none; }
+  .alan input {
+    font: 400 18px/1.3 var(--govde); color: var(--murekkep); background: var(--kagit);
+    border: 1.5px solid var(--cizgi); border-radius: var(--r3); padding: 13px 15px; width: 100%;
+  }
+  .alan input:focus-visible { outline: 3px solid var(--murekkep); outline-offset: 1px; }
+  .alan input:disabled { background: var(--krem); }
+  .alan input[name='kod'] { font: 500 26px/1 var(--piksel); letter-spacing: 0.3em; }
+  .ipucu { font: 400 15px/1.4 var(--govde); color: var(--murekkep-2); }
+  .eposta .dugme { justify-self: start; }
+  .durum { margin: 0; font-size: var(--kucuk); color: var(--murekkep-2); max-width: 46ch; }
+
+  .kayit { background: var(--kagit); border-radius: var(--r2); padding: 24px; box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .kayit h2 { font-size: var(--b3); }
+  .kayit p { margin: 0; }
+  .onay { display: grid; gap: 4px; }
+  .onay legend { font: 600 17px/1.2 var(--baslik); margin-bottom: 6px; }
+  .secenek { display: flex; gap: 12px; align-items: flex-start; font-size: var(--kucuk); line-height: 1.4; padding: 5px 0; cursor: pointer; }
+  .secenek input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--murekkep); flex: none; }
+  .kayit .dugme { justify-self: start; }
+
+  .sag { background: var(--seftali); border-radius: var(--r2); padding: clamp(22px, 3vw, 32px); }
+  .sag h2 { font-size: var(--b3); margin-bottom: 16px; }
+  .veri { margin: 0 0 16px; display: grid; }
+  .veri > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--cizgi); }
+  .veri dt { font: 600 16px/1.35 var(--baslik); }
+  .veri dd { margin: 0; font-size: 15px; line-height: 1.45; }
+  .sag .not { margin: 0; font-size: 15px; }
+
+  @media (max-width: 860px) { .duzen { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .veri > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+  @media (prefers-reduced-motion: reduce) { .yol:hover:not(:disabled) { transform: none; } }
+</style>
+
+<script>
+  import { api, canli, oturum } from '../../veri/atolye-api';
+  import { u } from '../../components/atolye/istemci';
+  import { TAKMA_AD } from '../../../../sunucu/src/kurallar';
+
+  const kok = document.querySelector<HTMLElement>('[data-giris]');
+  if (kok && canli) void baslat(kok);
+
+  /** Dönüş adresi yalnız bu sitenin içindeki bir yol olabilir (açık yönlendirme yok) */
+  function donusAdresi(): string {
+    const d = new URLSearchParams(location.search).get('donus') ?? '';
+    return d.startsWith('/') && !d.startsWith('//') && !d.includes('\\') ? d : u('/atolye');
+  }
+
+  async function baslat(kok: HTMLElement) {
+    const durum = kok.querySelector<HTMLElement>('[data-durum]')!;
+    const p = new URLSearchParams(location.search);
+    if (p.get('hata')) durum.textContent = 'Giriş tamamlanamadı. Yeniden dene.';
+
+    const ben = await oturum();
+    if (ben) { location.replace(donusAdresi()); return; }
+
+    if (p.get('adim') === 'kayit') kayitAdimi();
+
+    kok.querySelectorAll<HTMLButtonElement>('[data-saglayici]').forEach((b) => b.addEventListener('click', () => {
+      location.href = api.saglayiciAdresi(b.dataset.saglayici as 'github' | 'google', donusAdresi());
+    }));
+
+    const form = kok.querySelector<HTMLFormElement>('[data-eposta-form]')!;
+    const kodAlan = kok.querySelector<HTMLElement>('[data-kod-alan]')!;
+    const dugme = kok.querySelector<HTMLButtonElement>('[data-eposta-dugme]')!;
+    let kodGitti = false;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const v = new FormData(form);
+      const eposta = String(v.get('eposta') ?? '').trim();
+      dugme.disabled = true;
+      try {
+        if (!kodGitti) {
+          await api.epostaKod(eposta);
+          kodGitti = true;
+          kodAlan.hidden = false;
+          kodAlan.querySelector('input')!.focus();
+          dugme.textContent = 'Doğrula';
+          durum.textContent = 'Kod gönderildi. 10 dakika geçerli; gelmediyse gereksiz klasörüne bak.';
+        } else {
+          const r = await api.epostaDogrula(eposta, String(v.get('kod') ?? '').trim());
+          if (r.durum === 'giris') location.replace(donusAdresi());
+          else kayitAdimi();
+        }
+      } catch (e) {
+        durum.textContent = e instanceof Error ? e.message : 'Olmadı, yeniden dene.';
+      } finally {
+        dugme.disabled = false;
+      }
+    });
+  }
+
+  function kayitAdimi() {
+    const kok = document.querySelector<HTMLElement>('[data-giris]')!;
+    kok.querySelector<HTMLElement>('[data-adim="giris"]')!.hidden = true;
+    const form = kok.querySelector<HTMLFormElement>('[data-kayit-form]')!;
+    form.hidden = false;
+    const adGir = form.querySelector<HTMLInputElement>('[data-ad]')!;
+    const adDurum = form.querySelector<HTMLElement>('[data-ad-durum]')!;
+    const kayitDurum = form.querySelector<HTMLElement>('[data-kayit-durum]')!;
+    adGir.focus();
+    let z = 0;
+    adGir.addEventListener('input', () => {
+      adGir.value = adGir.value.toLocaleLowerCase('tr').replace(/[^a-z0-9-]/g, '').slice(0, TAKMA_AD.enCok);
+      clearTimeout(z);
+      const ad = adGir.value;
+      if (!TAKMA_AD.desen.test(ad) || ad.length < TAKMA_AD.enAz) return;
+      z = window.setTimeout(async () => {
+        try {
+          const r = await api.adBos(ad);
+          adDurum.textContent = r.bos ? `@${ad} boş.` : r.neden ?? `@${ad} alınmış.`;
+        } catch { /* sessiz: gönderirken sunucu yine denetler */ }
+      }, 350);
+    });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const v = new FormData(form);
+      if (!form.reportValidity()) return;
+      try {
+        await api.kayit({ ad: String(v.get('ad')), kvkk: v.get('kvkk') === 'on', yas: v.get('yas') === 'veli' ? 'veli' : '16+' });
+        location.replace(donusAdresi());
+      } catch (e) {
+        kayitDurum.textContent = e instanceof Error ? e.message : 'Hesap açılamadı.';
+      }
+    });
+  }
+</script>

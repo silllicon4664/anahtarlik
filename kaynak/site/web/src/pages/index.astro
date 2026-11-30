@@ -1,0 +1,312 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Cihaz from '../components/Cihaz.astro';
+import Etiket from '../components/Etiket.astro';
+import Pitir from '../components/Pitir.astro';
+import veri from '../veri/ogeler.json';
+import { u, sayfaVar } from '../veri/ayar';
+const atolye = sayfaVar('/atolye') ? '/atolye' : '/topluluk';
+const rank = sayfaVar('/rank') ? '/rank' : '/topluluk';
+
+const harita = Object.fromEntries(veri.ogeler.map((o) => [o.id, o]));
+// "Ekranını seç": her ekranın kendi sıcak zemini (zemin içerikten türemez, paletten gelir)
+const karusel = [
+  ['lav', 'gunes', false], ['akvaryum', 'seftali', false], ['sarkac', 'ahududu', true], ['mantar', 'mandalina', false],
+  ['pinpon', 'krem', false], ['saat', 'domates', true], ['diyalog', 'gunes', false], ['kum', 'seftali', false],
+].map(([id, renk, koyu]) => ({ ...harita[id as string], renk, koyu }));
+const ucan = ['FOTOĞRAF', 'GIF', 'MÜZİK', 'SAAT', 'OYUN', 'AKVARYUM', 'PITIR', 'SEN'];
+const ilk = karusel[0];
+---
+<Taban baslik="Cebindeki küçük dünya" aciklama="Kıpır: fotoğrafın, müziğin, saatin ve oyunun için cebinde, bileğinde, çantanda taşınan renkli ekran." zemin="gunes" ust="saydam">
+  <canvas id="sahne" aria-hidden="true"></canvas>
+
+  <!-- 1. Giriş: halkasından sallanan Kıpır -->
+  <section class="giris" id="giris">
+    <div class="kap ic">
+      <div class="metin-blok">
+        <h1><span>Cebindeki</span> <span>küçük</span> <span>dünya.</span></h1>
+        <p class="alt-baslik">Kıpır; fotoğrafın, müziğin, saatin ve oyunun için renkli bir ekran. Cebinde, bileğinde, çantanda.</p>
+        <div class="sira">
+          <a class="dugme" href="#ekranlar">Ekranları gör</a>
+          <a class="dugme acik" href={u('/topluluk')}>Topluluk</a>
+        </div>
+        <p class="imza">Bağımsız, tek kişilik bir proje. Reklam yok, takip yok.</p>
+      </div>
+      <div class="yer giris-yer" data-yer="giris" data-dy="-22" data-dx="6" data-ekran="lav" data-sarkac>
+        <Cihaz id="lav" ad="Lav lambası" boyut={250} tembel={false} />
+        <Etiket metin="128 × 128 piksel ◆ Wi-Fi ◆ internetsiz ◆ cepte ◆ " sinif="giris-etiket" />
+      </div>
+    </div>
+    <p class="ipucu" aria-hidden="true">tut ve salla</p>
+  </section>
+
+  <!-- 2. Düşüş: Kıpır takla atar, kelimeler uçar -->
+  <section class="dusus" id="dusus" data-dusus>
+    <div class="yapis">
+      <h2 class="dusus-baslik">Ne istersen onu gösterir.</h2>
+      <div class="kelimeler" aria-hidden="true">
+        {ucan.map((k, i) => <span style={`--i:${i}`}>{k}</span>)}
+      </div>
+      <div class="yer dusus-yer" data-yer="dusus" data-dy="0" data-dx="10" data-ekran="akvaryum">
+        <Cihaz id="akvaryum" ad="Akvaryum" boyut={220} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Ekranını seç -->
+  <section class="ekranlar" id="ekranlar" data-karusel style={`--kz: var(--${ilk.renk})`} data-koyu={ilk.koyu ? '' : undefined}>
+    <div class="kap ic">
+      <h2>Ekranını seç.</h2>
+      <div class="karusel-orta">
+        <button class="ok" type="button" data-onceki aria-label="Önceki ekran">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <div class="yer karusel-yer" data-yer="ekranlar" data-dy="-14" data-dx="5" data-ekran={ilk.id} data-karusel-yer>
+          <Cihaz id={ilk.id} ad={ilk.ad} boyut={240} />
+        </div>
+        <button class="ok" type="button" data-sonraki aria-label="Sonraki ekran">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="karusel-bilgi" aria-live="polite">
+        <h3 data-ad>{ilk.ad}</h3>
+        <p data-alt>{ilk.alt}</p>
+        <a data-bag href={u(`/k/${ilk.id}`)}>Bu ekrana yakından bak</a>
+      </div>
+    </div>
+    <script type="application/json" data-karusel-veri set:html={JSON.stringify(karusel.map((o) => ({ id: o.id, ad: o.ad, alt: o.alt, renk: o.renk, koyu: o.koyu, bag: u(`/k/${o.id}`) })))} />
+  </section>
+
+  <!-- Pıtır: maskot -->
+  <Pitir />
+
+  <!-- Yeni sürüm: 240x280 arayüz (UI sohbetinin tasarımı) -->
+  <section class="v4" id="yeni-surum" data-v4>
+    <div class="kap ic">
+      <div class="v4-sol">
+        <div class="v4-sahne" data-v4-sahne data-taban={u('/medya/v4/')}>
+          <img src={u('/medya/v4/govde-ui.png')} alt="Yeni Kıpır: kordonlu, oyun kızağı açık ve kapalı" loading="lazy" />
+        </div>
+        <button class="dugme" type="button" data-v4-ac aria-pressed="false">Oyunu aç</button>
+      </div>
+      <div class="v4-yazi">
+        <h2>Beş mod, bir yüz.</h2>
+        <p>Yeni Kıpır'da modlar Pıtır'ın gözlerinde duruyor: ekran, oyun, saat, müzik ve Pıtır'ın kendisi. Kordonla bileğinde saat olur; oynamak istediğinde gövde yukarı kayar, altından yön tuşu ve A/B çıkar. Kızak raydan ayrılmaz, kaybolmaz.</p>
+        <ul class="modlar">
+          {[['01-mod-ekran', 'Ekran'], ['02-mod-oyun', 'Oyun'], ['03-mod-saat', 'Saat'], ['04-mod-muzik', 'Müzik'], ['05-mod-pitir', 'Pıtır']].map(([d, ad]) => (
+            <li><img src={u(`/medya/v4/${d}.png`)} alt={`Yeni Kıpır'da ${ad} modu`} width="240" height="280" loading="lazy" /><span>{ad}</span></li>
+          ))}
+        </ul>
+        <p class="not">Yeni sürüm (240x280 ekran, ince gövde) tasarım aşamasında; görüntüler arayüz tasarımından.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Nasıl: Kıpır sağa sola gidip gelir -->
+  <section class="nasil" id="nasil">
+    <div class="kap">
+      <article class="blok">
+        <div class="yazi">
+          <h2>Telefondan bir dokunuş.</h2>
+          <p>Fotoğrafını kırp, renklerini ayarla, gönder. Telefon Kıpır'la Wi-Fi üzerinden doğrudan konuşur; bulut hesabı da internet de gerekmez.</p>
+        </div>
+        <div class="yer" data-yer="nasil-1" data-dy="28" data-dx="4" data-ekran="labirent"><Cihaz id="labirent" ad="Labirent" boyut={220} /></div>
+      </article>
+      <article class="blok ters">
+        <div class="yazi">
+          <h2>Çalan şarkı avucunda.</h2>
+          <p>Telefonunda Spotify'da müzik çalarken şarkının kapağı, ritmi ve ilerlemesi Kıpır'ın ekranına gelir. Masada, çantada, bilekte.</p>
+          <p class="not">Ekrandaki görüntü temsilî: gerçek modda o an çalan şarkının kapağı gelir.</p>
+        </div>
+        <div class="yer" data-yer="nasil-muzik" data-dy="-26" data-dx="6" data-ekran="muzik"><Cihaz id="muzik" ad="Müzik modu (temsilî)" boyut={220} /></div>
+      </article>
+      <article class="blok">
+        <div class="yazi">
+          <h2>Telefon kapalıyken de yaşar.</h2>
+          <p>Akvaryum yüzer, lav kaynar, karıncalar yem taşır. Bunları Kıpır'ın kendisi çalıştırır; sen sadece cebine koyarsın.</p>
+        </div>
+        <div class="yer" data-yer="nasil-2" data-dy="30" data-dx="6" data-ekran="karinca"><Cihaz id="karinca" ad="Karınca kolonisi" boyut={220} /></div>
+      </article>
+      <article class="blok ters">
+        <div class="yazi">
+          <h2>Senin çizdiğin, başkasının cebinde.</h2>
+          <p>Piksel çizimini, GIF'ini, saat kadranını ya da oyununu Atölye'ye koy; beğenen tek dokunuşla kendi Kıpır'ına göndersin.</p>
+          <a class="dugme acik" href={u(atolye)}>Atölye'ye bak</a>
+        </div>
+        <div class="yer" data-yer="nasil-3" data-dy="-24" data-dx="4" data-ekran="hayat"><Cihaz id="hayat" ad="Hayat oyunu" boyut={220} /></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- İzle: tanıtım videosu (gerçek 3B modelden, sessiz) -->
+  <section class="izle" id="izle" data-video>
+    <div class="kap">
+      <h2>24 saniyede Kıpır.</h2>
+      <div class="video-kap">
+        <video controls playsinline preload="none" poster={u('/medya/video/tanitim.jpg')} width="1920" height="1080">
+          <source src={u('/medya/video/tanitim-1080.mp4')} type="video/mp4" media="(min-width: 900px)" />
+          <source src={u('/medya/video/tanitim-720.mp4')} type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Dev yazı -->
+  <section class="dev-yazi" aria-label="Cebinde bir akvaryum var">
+    <div class="kap">
+      <p class="dev"><span>CEBİNDE</span><span>BİR AKVARYUM</span><span>VAR.</span></p>
+    </div>
+  </section>
+
+  <!-- 6. Topluluk -->
+  <section class="topluluk" id="topluluk-bant">
+    <div class="kap ic">
+      <div>
+        <h2>Atölye açılıyor.</h2>
+        <p>Kendi resimlerin, kadranların ve oyunların için bir vitrin. Yükle, oy ver, abone ol, rütbe kazan; beğendiğini tek dokunuşla Kıpır'ına gönder.</p>
+        <div class="sira">
+          <a class="dugme acik" href={u(atolye)}>Atölye'ye gir</a>
+          <a class="dugme koyu" href={u(rank)}>Rütbeler nasıl kazanılır</a>
+        </div>
+      </div>
+      <div class="vitrin" aria-label="Kıpır'da dönen ekranlardan örnekler">
+        {['kum', 'saat', 'tugla', 'yilan'].map((id, i) => (
+          <a href={u(`/k/${id}`)} class="vitrin-oge" style={`--d:${[-6, 4, -3, 7][i]}deg`}><Cihaz id={id} ad={harita[id].ad} boyut={130} /></a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Taban>
+
+<script>
+  import '../scripts/ana';
+</script>
+
+<style>
+  #sahne { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; }
+  section { position: relative; }
+  .ic, .yazi, .karusel-bilgi, .metin-blok, .dusus-baslik, .sira, .dev, .vitrin { position: relative; z-index: 2; }
+  .yer { position: relative; display: grid; place-items: center; }
+  :global(html.uc) .yer > :global(.cihaz) { visibility: hidden; }
+
+  /* 1 giriş */
+  .giris { min-height: 100vh; min-height: 100svh; background: var(--gunes); display: grid; align-items: center; padding: 110px 0 40px; overflow: clip; }
+  .giris .ic { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 32px; align-items: center; }
+  .giris h1 { font-size: clamp(44px, 6.4vw, 96px); font-weight: 680; overflow-wrap: normal; hyphens: none; }
+  .giris h1 span { display: block; white-space: nowrap; }
+  .imza { margin: 22px 0 0; font-size: 15px; color: var(--murekkep-2); }
+  .alt-baslik { font-size: clamp(19px, 1.6vw, 22px); max-width: 30ch; margin: 22px 0 30px; }
+  .giris-yer { height: min(72vh, 620px); touch-action: pan-y; cursor: grab; z-index: 2; }
+  :global(html.uc) .giris-yer { cursor: grab; }
+  :global(.giris-etiket) { left: -2%; bottom: 6%; }
+  .ipucu { position: absolute; left: 70%; bottom: 22px; translate: -50% 0; margin: 0; font: 500 16px var(--piksel); color: var(--murekkep); z-index: 2; opacity: 0; transition: opacity 0.4s; }
+  :global(html.uc) .ipucu { opacity: 1; }
+
+  /* 2 düşüş */
+  .dusus { height: 260vh; background: var(--seftali); }
+  .dusus .yapis { position: sticky; top: 0; height: 100vh; overflow: clip; display: grid; place-items: center; z-index: 2; }
+  .dusus-baslik { position: absolute; top: 12vh; left: 0; right: 0; text-align: center; padding: 0 var(--ic); font-size: var(--b2); }
+  .dusus-yer { height: min(56vh, 480px); width: 340px; }
+  .kelimeler { position: absolute; inset: 0; z-index: 0; }
+  .kelimeler span {
+    position: absolute; left: 100%; top: calc(18% + var(--i) * 9%); white-space: nowrap;
+    font: 700 clamp(56px, 10vw, 150px)/1 var(--baslik); letter-spacing: -0.04em; color: var(--mandalina);
+  }
+  .kelimeler span { color: var(--murekkep); }
+  .kelimeler span:nth-child(even) { color: var(--ahududu); }
+
+  /* 3 ekranlar */
+  .ekranlar { background: var(--kz); padding: 96px 0 80px; transition: background-color 0.6s var(--yay), color 0.4s; min-height: 100vh; }
+  .ekranlar[data-koyu] { color: var(--krem); }
+  .ekranlar h2 { text-align: center; font-size: var(--b1); }
+  .karusel-orta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0 auto; max-width: 620px; }
+  .karusel-yer { height: min(58vh, 520px); }
+  .ekranlar { padding-top: 72px; }
+  .ok { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--murekkep); color: var(--kagit); display: grid; place-items: center; cursor: pointer; transition: transform 0.35s var(--zip); }
+  .ok:hover { transform: scale(1.08); } .ok:active { transform: scale(0.94); }
+  .ekranlar[data-koyu] .ok { background: var(--krem); color: var(--murekkep); }
+  .ok svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .karusel-bilgi { text-align: center; }
+  .sayac { font: 500 16px var(--piksel); margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+  .karusel-bilgi h3 { font-size: var(--b2); }
+  .karusel-bilgi p { margin: 10px 0 14px; font-size: 19px; }
+  .karusel-bilgi a { font: 600 17px var(--baslik); }
+
+
+  /* yeni sürüm */
+  .v4 { background: var(--seftali); padding: 110px 0; position: relative; z-index: 2; }
+  .v4 .ic { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+  .v4-sol { display: grid; justify-items: center; gap: 14px; }
+  .v4-sahne { position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 5; display: grid; place-items: center; }
+  .v4-sahne > img { width: 80%; height: auto; }
+  .v4-sahne :global(.v4-tuval) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; touch-action: pan-y; }
+  .v4-sahne:global(.uc-hazir) > img { visibility: hidden; }
+  .v4 h2 { font-size: var(--b1); margin-bottom: 18px; }
+  .v4-yazi > p { font-size: 20px; max-width: 36ch; }
+  .modlar { list-style: none; padding: 0; margin: 28px 0 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .modlar li { display: grid; gap: 6px; justify-items: center; }
+  .modlar img { width: 100%; height: auto; border-radius: 14px; transition: transform 0.4s var(--zip); }
+  .modlar li:hover img { transform: translateY(-4px) rotate(-2deg); }
+  .modlar span { font: 600 15px var(--baslik); }
+  @media (max-width: 860px) { .v4 .ic { grid-template-columns: minmax(0, 1fr); } .modlar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* 4 nasıl */
+  .nasil { background: var(--krem); padding: 40px 0; }
+  .blok { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 92vh; }
+  .blok .yer { height: min(64vh, 540px); }
+  .blok.ters .yazi { order: 2; }
+  .blok h2 { font-size: var(--b1); margin-bottom: 18px; }
+  .blok p { font-size: 20px; max-width: 34ch; color: var(--murekkep-2); }
+
+
+  /* izle */
+  .izle { background: var(--krem); padding: 40px 0 110px; position: relative; z-index: 2; }
+  .izle h2 { font-size: var(--b1); margin-bottom: 28px; }
+  .video-kap { border-radius: 28px; overflow: hidden; background: var(--gunes); box-shadow: 0 30px 60px -30px rgb(59 21 48 / 0.5); }
+  .video-kap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+  /* 5 dev yazı */
+  .dev-yazi { background: var(--domates); padding: 90px 0 110px; overflow: clip; }
+  .dev { margin: 0; display: grid; font: 700 clamp(52px, 10.4vw, 168px)/0.88 var(--baslik); letter-spacing: -0.045em; color: var(--gunes); }
+  .dev span { white-space: nowrap; }
+  .dev span:nth-child(2) { color: var(--krem); padding-left: 6vw; }
+
+  /* 6 topluluk */
+  .topluluk { background: var(--ahududu); color: var(--krem); padding: 110px 0; }
+  .topluluk .ic { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+  .topluluk h2 { font-size: var(--b1); margin-bottom: 18px; }
+  .topluluk p { font-size: 20px; max-width: 34ch; color: var(--seftali); margin-bottom: 28px; }
+  .dugme.koyu { background: var(--erik); }
+  .vitrin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; align-items: center; justify-items: center; }
+  .vitrin-oge { transform: rotate(var(--d)); transition: transform 0.5s var(--zip); }
+  .vitrin-oge:hover { transform: rotate(0) scale(1.06); }
+  .vitrin-bos { width: 130px; aspect-ratio: 0.72; border: 3px dashed var(--seftali); border-radius: 18px; display: grid; place-items: center; text-align: center; padding: 12px; font: 600 15px/1.2 var(--baslik); text-decoration: none; color: var(--krem); }
+  .vitrin-bos:hover { background: rgb(255 255 255 / 0.08); }
+
+  @media (max-width: 860px) {
+    .giris .ic, .blok, .topluluk .ic { grid-template-columns: minmax(0, 1fr); }
+    .giris { padding-top: 112px; padding-bottom: 28px; align-items: start; }
+    .giris h1 { font-size: clamp(38px, 10.5vw, 56px); }
+    .alt-baslik { margin: 14px 0 20px; font-size: 18px; }
+    .giris-yer { height: 30vh; min-height: 210px; order: -1; }
+    :global(.giris-etiket) { --boy: 96px !important; left: 2%; bottom: 0; }
+    .ipucu { display: none; }
+    .dusus-yer { height: 40vh; width: 70vw; }
+    .blok { min-height: auto; padding: 40px 0; gap: 10px; }
+    .blok .yer { height: 46vh; order: -1; }
+    .blok.ters .yazi { order: 0; }
+    .karusel-orta { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .ok { width: 52px; height: 52px; }
+    .dusus { height: 220vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dusus { height: auto; }
+    .dusus .yapis { position: static; height: auto; padding: 100px 0; gap: 20px; }
+    .dusus-baslik { position: static; }
+    .kelimeler { display: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/v4-3b';
+</script>

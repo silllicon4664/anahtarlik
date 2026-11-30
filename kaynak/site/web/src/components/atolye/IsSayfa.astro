@@ -1,0 +1,553 @@
+---
+// İş sayfası gövdesi. Resmî işler için derlemede doldurulur (/atolye/<id>/); topluluk işleri için (/atolye/is/?id=)
+// aynı işaretleme boş basılır, sunucu açıkken JS doldurur. Oy, abone, koleksiyon, yorum, bildir: yalnız sunucuyla.
+import Cihaz from '../Cihaz.astro';
+import PikselAvatar from './PikselAvatar.astro';
+import RankRozet from './RankRozet.astro';
+import BosEkran from './BosEkran.astro';
+import IsKart from './IsKart.astro';
+import { u } from '../../veri/ayar';
+import { RESMI, SIRALI_ISLER, turAdi, tarihYaz, kisaAd, type AtolyeIs, type Yazar } from '../../veri/atolye';
+
+interface Props { is: AtolyeIs; yazar: Yazar; dinamik?: boolean }
+const { is, yazar, dinamik = false } = Astro.props;
+const SAHNE: Record<string, string> = { oyun: 'seftali', saat: 'gunes', gif: 'mandalina', resim: 'kagit' };
+const yayinda = is.durum === 'yayinda';
+const digerleri = dinamik ? [] : SIRALI_ISLER.filter((x) => x.yazar === is.yazar && x.id !== is.id && x.durum === 'yayinda').slice(0, 4);
+const uygulamaYolu = `Oyunlar → ${is.baslik}`;
+const NEDENLER = [
+  ['cinsel', 'Çıplaklık ya da cinsellik'],
+  ['siddet', 'Şiddet, kan, korkutma'],
+  ['nefret', 'Nefret, hakaret, zorbalık'],
+  ['kisisel', 'Kişi fotoğrafı ya da kişisel bilgi'],
+  ['telif', 'Telif hakkı (benim ya da başkasının eseri)'],
+  ['spam', 'Reklam, spam, yanıltıcı'],
+  ['cocuk', 'Çocuk istismarı şüphesi'],
+  ['diger', 'Başka bir şey'],
+] as const;
+---
+<main class="is-sayfa" data-is-sayfa data-is-id={dinamik ? '' : is.id} data-dinamik={dinamik ? '1' : undefined} data-sahip={yazar.ad}>
+  <div class="kap">
+    <nav class="iz" aria-label="Konum">
+      <a href={u('/atolye')}>Atölye</a>
+      <span aria-hidden="true">/</span>
+      <a href={u(`/atolye/?tur=${is.tur}`)} data-alan="iz-tur">{turAdi(is.tur)}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" data-alan="iz-ad">{is.baslik}</span>
+    </nav>
+  </div>
+
+  {dinamik && (
+    <div class="kap" data-kapali-not>
+      <BosEkran ekran={'sunucu\nbekleniyor'} zemin="seftali">
+        <h3>Topluluk işleri burada açılacak.</h3>
+        <p>Bu adres topluluğun yüklediği işler için. Yükleme sunucu kurulunca açılacak; şimdilik Kıpır ekibinin işleri Atölye'de.</p>
+        <div class="sira"><a class="dugme" href={u('/atolye')}>Atölye'ye dön</a></div>
+      </BosEkran>
+    </div>
+  )}
+
+  <div data-is-govde hidden={dinamik}>
+    <section class="kap ust" aria-labelledby="is-adi">
+      <div class="sahne" style={`--sahne:var(--${SAHNE[is.tur] ?? 'seftali'})`} data-alan="sahne">
+        <span data-alan="onizleme"><Cihaz id={is.id} ad={is.baslik} boyut={300} tembel={dinamik} /></span>
+      </div>
+
+      <div class="bilgi">
+        <p class="rozetler">
+          <span class="tur-rozet" data-alan="tur">{turAdi(is.tur)}</span>
+          {!yayinda && <span class="deneme-rozet">Kartta deneniyor</span>}
+        </p>
+        <h1 id="is-adi" data-alan="baslik">{is.baslik}</h1>
+        <p class="alt" data-alan="alt">{is.alt}</p>
+
+        <a class="yazar-kart" href={u(`/u/${yazar.ad}`)} data-alan="yazar-bag">
+          <span data-alan="avatar"><PikselAvatar avatar={yazar.avatar} palet={yazar.palet} boyut={48} /></span>
+          <span class="yazar-yazi">
+            <b data-alan="yazar">{yazar.gorunen}</b>
+            <span class="unvan" data-alan="unvan">{yazar.unvan}</span>
+          </span>
+          <span data-alan="rank"><RankRozet resmi={yazar.resmi} /></span>
+        </a>
+
+        <div class="eylemler">
+          {yayinda
+            ? <a class="dugme" href="#gonder" data-alan="gonder-bag">Kıpır'a gönder</a>
+            : <a class="dugme" href="#gonder">Ne zaman gelir?</a>}
+          <button type="button" class="eylem" data-eylem="oy" aria-pressed="false">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9 6H6.5v3h-3V6H1z" fill="currentColor" /></svg>
+            <span data-eylem-ad>Oy ver</span>
+            <b class="sayi" data-alan="oy" hidden>0</b>
+          </button>
+          <button type="button" class="eylem" data-eylem="abone" aria-pressed="false">
+            <span data-eylem-ad>Abone ol</span>
+            <b class="sayi" data-alan="abone" hidden>0</b>
+          </button>
+          <button type="button" class="eylem" data-eylem="koleksiyon" aria-expanded="false" aria-controls="kol-panel">Koleksiyona ekle</button>
+        </div>
+        <form class="kol-panel" id="kol-panel" hidden data-kol-panel>
+          <label>Koleksiyon
+            <select data-kol-sec><option value="">Yeni koleksiyon</option></select>
+          </label>
+          <label data-kol-yeni>Yeni koleksiyonun adı
+            <input type="text" maxlength="40" data-kol-ad placeholder="Ör. Sakin ekranlar" />
+          </label>
+          <button type="submit" class="dugme">Ekle</button>
+        </form>
+        <p class="durum-satiri" role="status" data-durum-satiri hidden></p>
+      </div>
+    </section>
+
+    <section class="kap ayrinti">
+      <div class="ana">
+        <h2>Açıklama</h2>
+        <p class="aciklama" data-alan="aciklama">{is.aciklama}</p>
+
+        <section id="gonder" class="gonder" aria-labelledby="gonder-baslik">
+          <h2 id="gonder-baslik">Kıpır'a gönder</h2>
+          {yayinda ? (
+            <Fragment>
+              <ol class="akis">
+                <li>Telefonunda Kıpır uygulamasını aç, Kıpır'ın yanında olsun.</li>
+                <li>Uygulamada <b data-alan="uygulama-yolu">{uygulamaYolu}</b> yolunu izle.</li>
+                <li><b>Gönder</b>'e dokun; paket Wi-Fi ile Kıpır'a gider.</li>
+              </ol>
+              <p class="not">Site cihaza kendisi gönderemez: Kıpır yalnız kendi uygulamasıyla konuşur. Bu sayfayı telefondan açtıysan uygulamaya geçmen yeter.</p>
+            </Fragment>
+          ) : (
+            <p>Bu iş şu an kartta deneniyor. Denemesi bitince uygulamanın kataloğuna eklenecek, o zaman buradan gönderebileceksin.</p>
+          )}
+        </section>
+
+        <h2>Sürüm notları</h2>
+        <ul class="surumler" data-alan="surumler">
+          {is.eklendi
+            ? <li><time datetime={is.eklendi}>{tarihYaz(is.eklendi)}</time><span>Kıpır'ın kataloğuna eklendi.</span></li>
+            : <li><span class="tarih-yok">Henüz sürüm yok</span><span>Kartta deneniyor.</span></li>}
+        </ul>
+
+        <section class="yorumlar" aria-labelledby="yorum-baslik">
+          <h2 id="yorum-baslik">Yorumlar</h2>
+          <ul class="yorum-liste" data-yorum-liste hidden></ul>
+          <BosEkran ekran={'yorum\nyok'} zemin="seftali" boyut={120} kimlik="yorum-bos">
+            <h3>Henüz yorum yok.</h3>
+            <p>Giriş açılınca ilk yorumu sen yazabilirsin.</p>
+            <div class="sira"><a class="dugme acik" href={u('/giris')} data-giris-bag>Giriş yap</a></div>
+          </BosEkran>
+          <form class="yorum-yaz" hidden data-yorum-form>
+            <label for="yorum-metni">Yorumun</label>
+            <textarea id="yorum-metni" maxlength="1000" rows="4" required placeholder="Kibar ve kısa: ne hoşuna gitti, ne eklenebilir?"></textarea>
+            <div class="sira"><button type="submit" class="dugme">Gönder</button><span class="not">Yorumlar herkese açık. Kişisel bilgi yazma.</span></div>
+          </form>
+        </section>
+      </div>
+
+      <aside class="yan" aria-label="İş bilgileri">
+        <dl class="bilgi-tablo">
+          <div><dt>Tür</dt><dd data-alan="b-tur">{turAdi(is.tur)}</dd></div>
+          <div><dt>Ekran</dt><dd>128x128</dd></div>
+          {is.kontrol && <div><dt>Kontrol</dt><dd>{is.kontrol}</dd></div>}
+          <div><dt>Yayın</dt><dd data-alan="b-tarih">{is.eklendi ? tarihYaz(is.eklendi) : 'Henüz değil'}</dd></div>
+          <div><dt>Yapan</dt><dd><a href={u(`/u/${yazar.ad}`)} data-alan="b-yazar">{yazar.gorunen}</a></dd></div>
+          <div data-alan="b-lisans-satir" hidden><dt>Lisans</dt><dd data-alan="b-lisans"></dd></div>
+        </dl>
+
+        <div class="etiket-kutu">
+          <h2 class="kucuk-baslik">Etiketler</h2>
+          <p class="etiketler" data-alan="etiketler">
+            {is.etiketler.map((e) => <a class="etiket" href={u(`/atolye/?etiket=${kisaAd(e)}`)}>#{e}</a>)}
+          </p>
+        </div>
+
+        <details class="bildir" data-bildir>
+          <summary>Bildir</summary>
+          <form data-bildir-form>
+            <fieldset>
+              <legend>Bu işte ne yanlış?</legend>
+              {NEDENLER.map(([id, ad], i) => (
+                <label class="secenek"><input type="radio" name="neden" value={id} required={i === 0} /> {ad}</label>
+              ))}
+            </fieldset>
+            <p class="cocuk-uyari" data-cocuk-uyari hidden>İndirme, ekran görüntüsü alma, kimseye gönderme. Bildirim bize ulaşınca iş hemen gizlenir.
+            Ayrıca <a href="https://www.ihbarweb.org.tr" rel="noopener">ihbarweb.org.tr</a> ya da 166 üzerinden ihbar et.</p>
+            <label class="kutu-etiket">Kısa açıklama (isteğe bağlı)
+              <textarea name="aciklama" rows="3" maxlength="500"></textarea>
+            </label>
+            <button type="submit" class="dugme" data-bildir-gonder hidden>Bildir</button>
+            <p class="not" data-bildir-kapali>Sunucu açılana kadar bildirimler e-postayla: <a href={u('/bildir')}>İçerik bildir</a> sayfasındaki adrese işin adresini ve nedenini yaz.</p>
+          </form>
+        </details>
+      </aside>
+    </section>
+
+    {digerleri.length > 0 && (
+      <section class="daha" aria-labelledby="daha-baslik">
+        <div class="kap">
+          <h2 id="daha-baslik">{yazar.gorunen} başka neler yaptı</h2>
+          <ul class="izgara">
+            {digerleri.map((d) => <li><IsKart is={d} yazar={yazar} /></li>)}
+          </ul>
+          <p class="profil-bag"><a href={u(`/u/${yazar.ad}`)}>Profilin tamamı</a></p>
+        </div>
+      </section>
+    )}
+  </div>
+</main>
+
+<style>
+  .is-sayfa { padding-top: 18px; }
+  .iz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 550 16px/1.3 var(--baslik); color: var(--murekkep-2); }
+  .iz a { padding: 6px 0; color: var(--murekkep); }
+  .iz [aria-current] { color: var(--murekkep-2); }
+
+  .ust {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px);
+    align-items: center; padding-top: 16px; padding-bottom: clamp(40px, 6vw, 72px);
+  }
+  .sahne {
+    display: grid; place-items: center; background: var(--sahne); border-radius: var(--r2);
+    padding: 72px 24px 40px; min-height: 480px; isolation: isolate;
+  }
+  .sahne :global(.cihaz) { transform: rotate(-3deg); }
+  .rozetler { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .tur-rozet, .deneme-rozet { font: 500 15px/1 var(--piksel); padding: 7px 10px; border-radius: 6px; background: var(--murekkep); color: var(--kagit); }
+  .deneme-rozet { background: var(--ahududu); }
+  h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: 0.92; letter-spacing: -0.035em; margin-bottom: 10px; }
+  .alt { font: 500 var(--b3)/1.2 var(--baslik); margin-bottom: 24px; }
+
+  .yazar-kart {
+    display: inline-flex; align-items: center; gap: 14px; text-decoration: none;
+    padding: 10px 18px 10px 10px; border-radius: var(--r2); background: var(--kagit);
+    box-shadow: inset 0 0 0 1px var(--cizgi); transition: transform 0.35s var(--zip);
+  }
+  .yazar-kart:hover { transform: translateY(-2px); }
+  .yazar-yazi { display: grid; gap: 2px; }
+  .yazar-yazi b { font: 600 19px/1.1 var(--baslik); }
+  .unvan { font-size: 15px; color: var(--murekkep-2); }
+
+  .eylemler { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; align-items: center; }
+  .eylem {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font: 600 16px/1 var(--baslik); color: var(--murekkep); background: var(--kagit); border: 0;
+    padding: 13px 16px; border-radius: var(--r1); box-shadow: inset 0 0 0 2px var(--murekkep);
+    transition: transform 0.35s var(--zip), background-color 0.2s, color 0.2s;
+  }
+  .eylem svg { width: 13px; height: 13px; }
+  .eylem:hover { transform: translateY(-2px); }
+  .eylem:active { transform: scale(0.96); }
+  .eylem[aria-pressed='true'] { background: var(--murekkep); color: var(--gunes); }
+  .eylem .sayi { font: 600 15px/1 var(--piksel); font-variant-numeric: tabular-nums; }
+  .eylem .sayi[hidden] { display: none; }
+  .durum-satiri { margin: 14px 0 0; padding: 12px 16px; border-radius: var(--r3); background: var(--seftali); max-width: 52ch; font-size: var(--kucuk); }
+  .durum-satiri[hidden] { display: none; }
+  .kol-panel { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 14px; padding: 14px; border-radius: var(--r3); background: var(--kagit); box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .kol-panel[hidden] { display: none; }
+  .kol-panel label { display: grid; gap: 4px; font-size: 15px; }
+  .kol-panel select, .kol-panel input { font: 400 16px/1.2 var(--govde); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--cizgi); background: var(--krem); color: var(--murekkep); }
+  .kol-panel .dugme { padding: 12px 20px; font-size: 16px; }
+
+  .ayrinti {
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px);
+    padding-top: clamp(16px, 3vw, 32px); padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .ana h2 { font-size: var(--b3); margin: 0 0 12px; }
+  .ana > h2:not(:first-child), .ana > section { margin-top: 44px; }
+  .aciklama { font-size: 20px; max-width: 58ch; }
+  .gonder { scroll-margin-top: 24px; }
+  .gonder .akis { max-width: 58ch; }
+  .gonder .not { max-width: 58ch; }
+  .surumler { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .surumler li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
+  .surumler time, .tarih-yok { font: 500 15px/1.5 var(--piksel); color: var(--murekkep-2); }
+  .yorumlar :global(.bos-durum) { margin-top: 4px; }
+  .yorum-liste { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 14px; }
+  .yorum-liste[hidden] { display: none; }
+  .yorum-liste :global(li) { padding: 14px 16px; border-radius: var(--r3); background: var(--kagit); box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .yorum-liste :global(li > a) { font: 600 16px/1.2 var(--baslik); text-decoration: none; }
+  .yorum-liste :global(li > p) { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .yorum-yaz { display: grid; gap: 8px; margin-top: 18px; }
+  .yorum-yaz[hidden] { display: none; }
+  .yorum-yaz label { font: 600 17px/1.2 var(--baslik); }
+  .yorum-yaz textarea, .bildir textarea {
+    font: 400 17px/1.5 var(--govde); color: var(--murekkep); background: var(--kagit); width: 100%;
+    border: 1.5px solid var(--cizgi); border-radius: var(--r3); padding: 12px 14px; resize: vertical;
+  }
+  .yorum-yaz textarea:focus-visible, .bildir textarea:focus-visible { outline: 3px solid var(--murekkep); outline-offset: 1px; }
+
+  .yan { display: grid; gap: 28px; align-content: start; }
+  .bilgi-tablo { margin: 0; display: grid; border-top: 1px solid var(--cizgi); }
+  .bilgi-tablo > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--cizgi); }
+  .bilgi-tablo > div[hidden] { display: none; }
+  .bilgi-tablo dt { color: var(--murekkep-2); font-size: var(--kucuk); }
+  .bilgi-tablo dd { margin: 0; font-size: var(--kucuk); }
+  .kucuk-baslik { font: 600 18px/1.2 var(--baslik); margin-bottom: 10px; letter-spacing: 0; }
+  .etiketler { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .etiketler :global(.etiket) { font: 500 15px/1 var(--piksel); text-decoration: none; padding: 9px 12px; border-radius: var(--r1); box-shadow: inset 0 0 0 1.5px var(--cizgi); }
+  .etiketler :global(.etiket:hover) { box-shadow: inset 0 0 0 1.5px var(--murekkep); }
+
+  .bildir summary { cursor: pointer; font: 600 17px/1.2 var(--baslik); color: var(--ahududu); padding: 6px 0; width: max-content; }
+  .bildir form { display: grid; gap: 12px; margin-top: 12px; }
+  .bildir fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .bildir legend { font-weight: 600; margin-bottom: 6px; }
+  .secenek { display: flex; gap: 10px; align-items: center; font-size: var(--kucuk); padding: 4px 0; cursor: pointer; }
+  .secenek input { width: 18px; height: 18px; accent-color: var(--murekkep); }
+  .kutu-etiket { display: grid; gap: 6px; font-size: var(--kucuk); }
+  .cocuk-uyari { margin: 0; padding: 12px 14px; border-radius: var(--r3); background: var(--seftali); font-size: var(--kucuk); }
+  .cocuk-uyari[hidden] { display: none; }
+  .bildir .dugme[hidden] { display: none; }
+
+  .daha { background: var(--seftali); padding: clamp(48px, 7vw, 88px) 0; }
+  .daha h2 { margin-bottom: 24px; }
+  .izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 18px; }
+  .izgara > li { display: grid; }
+  .profil-bag { margin: 24px 0 0; font: 600 18px/1.2 var(--baslik); }
+
+  @media (max-width: 860px) {
+    .ust, .ayrinti { grid-template-columns: minmax(0, 1fr); }
+    .sahne { min-height: 0; padding: 64px 16px 32px; }
+  }
+  @media (max-width: 560px) {
+    .sahne :global(.cihaz) { --boy: 220px !important; }
+    .surumler li { grid-template-columns: 1fr; gap: 2px; }
+    .eylem { padding: 12px 15px; font-size: 16px; }
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .izgara :global(.cihaz) { --boy: 104px !important; }
+    .izgara :global(.sahne) { padding: 28px 8px 16px; }
+    .izgara :global(.govde) { padding: 12px; }
+    .izgara :global(.alt) { display: none; }
+    .izgara :global(.eylem) { flex-wrap: wrap; }
+    .izgara :global(.gonder) { margin-left: 0; width: 100%; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .yazar-kart:hover, .eylem:hover { transform: none; }
+  }
+</style>
+
+<script>
+  import { api, canli, oturum, ApiHatasi, type IsAyrinti } from '../../veri/atolye-api';
+  import { avatarSvg, rankYaz, yazarAdresi, mesajYaz, u } from './istemci';
+  import { kisaAd } from '../../../../sunucu/src/kurallar';
+
+  const kok = document.querySelector<HTMLElement>('[data-is-sayfa]');
+  if (kok) void baslat(kok);
+
+  async function baslat(kok: HTMLElement) {
+    const durumSatiri = kok.querySelector<HTMLElement>('[data-durum-satiri]');
+    const al = <T extends Element = HTMLElement>(ad: string) => kok.querySelector<T>(`[data-alan="${ad}"]`);
+    const girisAdresi = u(`/giris?donus=${encodeURIComponent(location.pathname + location.search)}`);
+    let isId = kok.dataset.isId ?? '';
+
+    // Bildir: çocuk istismarı seçilince uyarı
+    const bildirForm = kok.querySelector<HTMLFormElement>('[data-bildir-form]');
+    bildirForm?.addEventListener('change', () => {
+      const secili = bildirForm.querySelector<HTMLInputElement>('input[name="neden"]:checked')?.value;
+      kok.querySelector<HTMLElement>('[data-cocuk-uyari]')!.hidden = secili !== 'cocuk';
+    });
+
+    const kapaliMesaj = (ne: string) =>
+      mesajYaz(durumSatiri, `${ne} için giriş gerekiyor; giriş yakında açılıyor. Bu işi şimdiden uygulamadan Kıpır'ına gönderebilirsin.`);
+
+    if (!canli) {
+      kok.querySelectorAll<HTMLButtonElement>('[data-eylem]').forEach((b) => b.addEventListener('click', () => {
+        const ad = b.dataset.eylem === 'oy' ? 'Oy vermek' : b.dataset.eylem === 'abone' ? 'Abone olmak' : 'Koleksiyon';
+        kapaliMesaj(ad);
+      }));
+      return;
+    }
+
+    // ---- Sunucu açık ----
+    if (kok.dataset.dinamik) {
+      isId = new URLSearchParams(location.search).get('id') ?? '';
+      try {
+        const { is } = await api.is(isId);
+        doldur(is);
+        kok.querySelector<HTMLElement>('[data-kapali-not]')!.hidden = true;
+        kok.querySelector<HTMLElement>('[data-is-govde]')!.hidden = false;
+      } catch (e) {
+        const metin = e instanceof ApiHatasi && e.durum === 404 ? 'Bu iş bulunamadı ya da yayından kaldırıldı.' : 'İş yüklenemedi, biraz sonra yeniden dene.';
+        kok.querySelector<HTMLElement>('[data-kapali-not] h3')!.textContent = metin;
+        return;
+      }
+    } else {
+      api.is(isId).then(({ is }) => sayilariYaz(is)).catch(() => {});
+    }
+
+    const ben = await oturum();
+    const bildirGonder = kok.querySelector<HTMLButtonElement>('[data-bildir-gonder]')!;
+    bildirGonder.hidden = false;
+    kok.querySelector<HTMLElement>('[data-bildir-kapali]')!.hidden = true;
+    kok.querySelectorAll<HTMLAnchorElement>('[data-giris-bag]').forEach((a) => { a.href = girisAdresi; });
+
+    bildirForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const v = new FormData(bildirForm);
+      try {
+        await api.bildir('is', isId, String(v.get('neden')), String(v.get('aciklama') ?? ''));
+        bildirForm.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Bildirimin alındı. İş incelenene kadar gizlendi. Teşekkürler.' }));
+      } catch (e) {
+        mesajYaz(durumSatiri, e instanceof Error ? e.message : 'Bildirim gönderilemedi.');
+      }
+    });
+
+    void yorumlariYukle(ben !== null);
+
+    kok.querySelectorAll<HTMLButtonElement>('[data-eylem]').forEach((b) => b.addEventListener('click', async () => {
+      if (!ben) {
+        mesajYaz(durumSatiri, 'Bunun için giriş yapman gerekiyor:', { ad: 'giriş yap', adres: girisAdresi });
+        return;
+      }
+      const tur = b.dataset.eylem;
+      try {
+        if (tur === 'oy') {
+          const r = await api.oy(isId, b.getAttribute('aria-pressed') !== 'true');
+          b.setAttribute('aria-pressed', String(r.oyum));
+          sayiYaz('oy', r.oy);
+        } else if (tur === 'abone') {
+          const r = await api.abone(isId, b.getAttribute('aria-pressed') !== 'true');
+          b.setAttribute('aria-pressed', String(r.aboneyim));
+          b.querySelector('[data-eylem-ad]')!.textContent = r.aboneyim ? 'Abonesin' : 'Abone ol';
+          sayiYaz('abone', r.abone);
+        } else if (tur === 'koleksiyon') {
+          await koleksiyonPaneli(b);
+        }
+      } catch (e) {
+        mesajYaz(durumSatiri, e instanceof Error ? e.message : 'Olmadı, yeniden dene.');
+      }
+    }));
+
+    function sayiYaz(ad: string, n: number) {
+      const el = al(ad);
+      if (!el) return;
+      el.textContent = String(n);
+      el.hidden = false;
+    }
+
+    function sayilariYaz(is: IsAyrinti) {
+      sayiYaz('oy', is.oy);
+      sayiYaz('abone', is.abone);
+      const oyB = kok.querySelector('[data-eylem="oy"]');
+      if (is.oyum) oyB?.setAttribute('aria-pressed', 'true');
+      const abB = kok.querySelector('[data-eylem="abone"]');
+      if (is.aboneyim) {
+        abB?.setAttribute('aria-pressed', 'true');
+        abB!.querySelector('[data-eylem-ad]')!.textContent = 'Abonesin';
+      }
+      if (is.lisans) {
+        al('b-lisans')!.textContent = is.lisans;
+        al('b-lisans-satir')!.hidden = false;
+      }
+    }
+
+    function doldur(is: IsAyrinti) {
+      const TUR_AD: Record<string, string> = { resim: 'Resim', gif: 'GIF', saat: 'Saat kadranı', oyun: 'Oyun' };
+      const SAHNE: Record<string, string> = { oyun: 'seftali', saat: 'gunes', gif: 'mandalina', resim: 'kagit' };
+      document.title = `${is.baslik} | Atölye`;
+      for (const [ad, deger] of [['baslik', is.baslik], ['iz-ad', is.baslik], ['alt', is.alt], ['aciklama', is.aciklama],
+        ['tur', TUR_AD[is.tur]], ['iz-tur', TUR_AD[is.tur]], ['b-tur', TUR_AD[is.tur]], ['yazar', is.yazar.gorunen],
+        ['b-yazar', is.yazar.gorunen], ['unvan', ''], ['b-tarih', is.eklendi.slice(0, 10)]] as const) {
+        const el = al(ad);
+        if (el) el.textContent = deger ?? '';
+      }
+      al<HTMLAnchorElement>('iz-tur')!.href = u(`/atolye/?tur=${is.tur}`);
+      al('sahne')!.style.setProperty('--sahne', `var(--${SAHNE[is.tur] ?? 'seftali'})`);
+      const img = kok.querySelector<HTMLImageElement>('[data-alan="onizleme"] img');
+      if (img) { img.src = is.onizleme; img.alt = `${is.baslik}: Kıpır ekranındaki görüntü`; }
+      for (const ad of ['yazar-bag', 'b-yazar']) al<HTMLAnchorElement>(ad)!.href = yazarAdresi(is.yazar);
+      kok.querySelector('[data-alan="avatar"] svg')?.replaceWith(avatarSvg(is.yazar.avatar, is.yazar.palet));
+      rankYaz(al('rank')!, is.yazar.seviye, is.yazar.resmi);
+      const et = al('etiketler')!;
+      et.replaceChildren(...is.etiketler.map((e) => Object.assign(document.createElement('a'), {
+        className: 'etiket', href: u(`/atolye/?etiket=${kisaAd(e)}`), textContent: `#${e}`,
+      })));
+      const surumler = al('surumler')!;
+      const ornek = surumler.firstElementChild;
+      surumler.replaceChildren(...is.surumler.map((s) => {
+        const li = (ornek?.cloneNode(false) as HTMLElement) ?? document.createElement('li');
+        const t = document.createElement('time');
+        t.dateTime = s.tarih;
+        t.textContent = `${s.no}. sürüm, ${s.tarih.slice(0, 10)}`;
+        const n = document.createElement('span');
+        n.textContent = s.not;
+        li.append(t, n);
+        return li;
+      }));
+      kok.querySelector<HTMLElement>('#gonder ol')?.querySelectorAll('li').forEach((li, i) => {
+        if (i === 1) li.textContent = 'Uygulamada Atölye sekmesinde bu işi aç.';
+      });
+      sayilariYaz(is);
+    }
+
+    async function yorumlariYukle(girisli: boolean) {
+      const liste = kok.querySelector<HTMLUListElement>('[data-yorum-liste]')!;
+      const bos = kok.querySelector<HTMLElement>('#yorum-bos')!;
+      const form = kok.querySelector<HTMLFormElement>('[data-yorum-form]')!;
+      try {
+        const { yorumlar } = await api.yorumlar(isId);
+        liste.replaceChildren(...yorumlar.map((y) => {
+          const li = document.createElement('li');
+          li.className = 'yorum';
+          const ust = document.createElement('a');
+          ust.href = yazarAdresi(y.yazar);
+          ust.textContent = y.yazar.gorunen;
+          const p = document.createElement('p');
+          p.textContent = y.metin;
+          li.append(ust, p);
+          return li;
+        }));
+        liste.hidden = yorumlar.length === 0;
+        bos.hidden = yorumlar.length > 0 || girisli;
+        if (yorumlar.length === 0 && girisli) bos.hidden = true;
+      } catch { /* yorumlar gelmezse boş durum kalır */ }
+      if (girisli) {
+        form.hidden = false;
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const ta = form.querySelector('textarea')!;
+          try {
+            await api.yorumYaz(isId, ta.value.trim());
+            ta.value = '';
+            await yorumlariYukle(false);
+            form.hidden = false;
+          } catch (e) {
+            mesajYaz(durumSatiri, e instanceof Error ? e.message : 'Yorum gönderilemedi.');
+          }
+        }, { once: true });
+      }
+    }
+
+    async function koleksiyonPaneli(b: HTMLButtonElement) {
+      const panel = kok.querySelector<HTMLFormElement>('[data-kol-panel]')!;
+      const acik = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!acik));
+      panel.hidden = acik;
+      if (acik) return;
+      const sec = panel.querySelector<HTMLSelectElement>('[data-kol-sec]')!;
+      const yeni = panel.querySelector<HTMLElement>('[data-kol-yeni]')!;
+      const { koleksiyonlar } = await api.koleksiyonlarim();
+      sec.replaceChildren(
+        ...koleksiyonlar.map((k) => Object.assign(document.createElement('option'), { value: k.id, textContent: k.ad })),
+        Object.assign(document.createElement('option'), { value: '', textContent: 'Yeni koleksiyon' }),
+      );
+      const guncelle = () => { yeni.hidden = sec.value !== ''; };
+      sec.onchange = guncelle;
+      guncelle();
+      panel.onsubmit = async (ev) => {
+        ev.preventDefault();
+        try {
+          let kolId = sec.value;
+          if (!kolId) {
+            const ad = panel.querySelector<HTMLInputElement>('[data-kol-ad]')!.value.trim();
+            if (!ad) return;
+            kolId = (await api.koleksiyonAc(ad)).id;
+          }
+          await api.koleksiyonaEkle(kolId, isId);
+          panel.hidden = true;
+          b.setAttribute('aria-expanded', 'false');
+          mesajYaz(durumSatiri, 'Koleksiyona eklendi.');
+        } catch (e) {
+          mesajYaz(durumSatiri, e instanceof Error ? e.message : 'Eklenemedi.');
+        }
+      };
+    }
+  }
+</script>

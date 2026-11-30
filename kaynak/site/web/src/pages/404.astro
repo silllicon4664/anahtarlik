@@ -1,0 +1,39 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Cihaz from '../components/Cihaz.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Sayfa bulunamadı" aciklama="Aradığın sayfa burada yok." zemin="seftali">
+<main class="kap yok">
+  <div class="yazi">
+    <p class="kod" aria-hidden="true">404</p>
+    <h1>Bu sayfa cepten düşmüş.</h1>
+    <p class="giris">Fare peynirini her seferinde buluyor, biz bu sayfayı bulamadık. Adres yanlış yazılmış ya da sayfa taşınmış olabilir.</p>
+    <div class="sira">
+      <a class="dugme" href={u('/')}>Ana sayfaya dön</a>
+      <a class="dugme acik" href={u('/kesfet')}>Ekranları keşfet</a>
+    </div>
+  </div>
+  <div class="cihaz-yer"><Cihaz id="labirent" ad="Labirent" boyut={240} tembel={false} /></div>
+</main>
+</Taban>
+
+<style>
+  .yok {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center;
+    padding-top: clamp(24px, 5vw, 64px); padding-bottom: clamp(64px, 9vw, 120px);
+  }
+  .kod { font: 600 clamp(80px, 16vw, 200px)/0.8 var(--piksel); margin: 0 0 12px; color: var(--ahududu); }
+  h1 { margin-bottom: 18px; }
+  .giris { color: var(--murekkep); margin-bottom: 28px; }
+  .cihaz-yer { display: grid; place-items: center; padding-top: 40px; isolation: isolate; }
+  .cihaz-yer :global(.cihaz) { animation: salla 3.2s var(--yay) infinite alternate; transform-origin: 50% -10%; }
+  @keyframes salla { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  @media (max-width: 760px) {
+    .yok { grid-template-columns: 1fr; }
+    .cihaz-yer :global(.cihaz) { --boy: 200px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cihaz-yer :global(.cihaz) { animation: none; }
+  }
+</style>

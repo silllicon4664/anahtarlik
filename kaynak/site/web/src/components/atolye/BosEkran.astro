@@ -1,0 +1,42 @@
+---
+// Boş durum: Kıpır çerçevesi, ekranında piksel yazı. Yanında açıklama ve eylem (slot).
+interface Props { ekran: string; zemin?: string; boyut?: number; gizli?: boolean; kimlik?: string }
+const { ekran, zemin = 'seftali', boyut = 150, gizli = false, kimlik } = Astro.props;
+const satirlar = ekran.split('\n');
+---
+<div class="bos-durum" style={`--bz:var(--${zemin})`} hidden={gizli} id={kimlik}>
+  <span class="cerceve-k" style={`--boy:${boyut}px`} aria-hidden="true">
+    <span class="ekr-k">
+      {satirlar.map((s, i) => <span class="satir">{s}{i === satirlar.length - 1 && <i class="imlec"></i>}</span>)}
+    </span>
+  </span>
+  <div class="yazi"><slot /></div>
+</div>
+
+<style>
+  .bos-durum {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center;
+    background: var(--bz); border-radius: var(--r2); padding: clamp(24px, 4vw, 44px);
+  }
+  .bos-durum[hidden] { display: none; }
+  .cerceve-k {
+    display: block; width: var(--boy); padding: calc(var(--boy) * 0.09) calc(var(--boy) * 0.09) calc(var(--boy) * 0.3);
+    background: var(--kasa); border-radius: calc(var(--boy) * 0.12); transform: rotate(-3deg);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--kagit) 25%, transparent), 0 18px 32px -18px var(--erik);
+  }
+  .ekr-k {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px; aspect-ratio: 1; padding: 10%;
+    background: var(--ekran); border-radius: calc(var(--boy) * 0.03);
+    font: 500 calc(var(--boy) * 0.12)/1.1 var(--piksel); color: var(--gunes);
+  }
+  .imlec { display: inline-block; width: 0.5em; height: 0.9em; margin-left: 2px; vertical-align: -0.1em; background: var(--mandalina); animation: yanson 1s steps(1) infinite; }
+  @keyframes yanson { 50% { opacity: 0; } }
+  .yazi :global(h3) { margin-bottom: 10px; }
+  .yazi :global(p) { max-width: 52ch; }
+  .yazi :global(p:last-child) { margin-bottom: 0; }
+  @media (max-width: 560px) {
+    .bos-durum { grid-template-columns: 1fr; }
+    .cerceve-k { --boy: 120px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .imlec { animation: none; } }
+</style>

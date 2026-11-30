@@ -1,0 +1,18 @@
+---
+// /atolye/<id>/: resmî işler derlemede basılır. Topluluk işleri /atolye/is/?id= (sunucu açıkken).
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import IsSayfa from '../../components/atolye/IsSayfa.astro';
+import { ISLER, YAZARLAR, RESMI, type AtolyeIs } from '../../veri/atolye';
+
+export function getStaticPaths() {
+  // 'is' ve 'yukle' bu klasörde sayfa adı; resmî iş kimliği olamaz
+  return ISLER.filter((i) => i.id !== 'is' && i.id !== 'yukle').map((is) => ({ params: { id: is.id }, props: { is } }));
+}
+const { is } = Astro.props as { is: AtolyeIs };
+const yazar = YAZARLAR[is.yazar] ?? RESMI;
+---
+<Taban baslik={`${is.baslik}: Atölye`} aciklama={`${is.alt}. ${yazar.gorunen} yaptı; Kıpır'ına gönderebilirsin.`}>
+  <Duyuru kisa />
+  <IsSayfa is={is} yazar={yazar} />
+</Taban>

@@ -1,0 +1,28 @@
+---
+// Rank rozeti: seviye numarası piksel kutuda, istenirse yanında seviye adı. Resmî hesap rank dışı: "ekip".
+import { SEVIYELER } from '../../veri/atolye-rank';
+interface Props { seviye?: number | null; resmi?: boolean; uzun?: boolean }
+const { seviye = null, resmi = false, uzun = false } = Astro.props;
+const s = seviye ? SEVIYELER.find((x) => x.no === seviye) : undefined;
+const etiket = resmi ? 'Resmî hesap, rank dışı' : s ? `Seviye ${s.no}: ${s.ad}` : '';
+// Seviye ilerledikçe renk ısınır ve koyulaşır
+const renk = resmi ? 'murekkep' : !s ? 'kagit' : s.no <= 2 ? 'gunes' : s.no <= 4 ? 'mandalina' : s.no <= 6 ? 'domates' : s.no <= 8 ? 'ahududu' : 'erik';
+const yaziRenk = !s && !resmi ? 'murekkep' : s && s.no <= 2 ? 'murekkep' : 'kagit';
+---
+{(resmi || s) && (
+  <span class="rr" style={`--rr:var(--${renk});--ry:var(--${yaziRenk})`} title={etiket}>
+    <span class="kutu-r" aria-hidden="true">{resmi ? 'resmî' : s!.no}</span>
+    {uzun ? <span class="ad">{resmi ? 'Resmî hesap' : s!.ad}</span> : <span class="gizli">{etiket}</span>}
+  </span>
+)}
+
+<style>
+  .rr { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; position: relative; }
+  .kutu-r {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+    font: 600 13px/1 var(--piksel); color: var(--ry); background: var(--rr);
+    border-radius: 5px; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--murekkep) 28%, transparent);
+  }
+  .ad { font: 550 16px/1.2 var(--baslik); }
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

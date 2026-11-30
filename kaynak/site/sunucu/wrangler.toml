@@ -1,0 +1,50 @@
+# Kıpır Atölye API: Cloudflare Worker şablonu. YAYINLANMADI, hesap açılmadı.
+# Kurulum adımları: README.md. <...> ile işaretli değerleri kendi hesabından doldur.
+name = "kipir-atolye"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# API kendi alt alan adında (site ile aynı kayıtlı alan adı: oturum çerezi ve CSAM tarama aracı için gerekli)
+routes = [{ pattern = "api.<alan-adi>", custom_domain = true }]
+
+[vars]
+SITE_ADRESI = "https://<alan-adi>"
+API_ADRESI = "https://api.<alan-adi>"
+CEREZ_ALANI = "<alan-adi>"
+ORTAM = "canli"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kipir-atolye"
+database_id = "<wrangler d1 create kipir-atolye çıktısındaki kimlik>"
+
+# Özel kova: herkese açık erişimi (r2.dev ya da özel alan adı) AÇMA. Dosyaları yalnız Worker sunar.
+[[r2_buckets]]
+binding = "DOSYALAR"
+bucket_name = "kipir-atolye-dosyalar"
+
+# Günlük bakım: 1 yıldan eski trafik kaydı, süresi dolan oturum/kod, 30 günlük reddedilen dosyalar
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true
+
+# Yerel deneme (npx wrangler dev): gizli değerler .dev.vars dosyasından okunur (git'e girmez)
+[env.gelistirme]
+name = "kipir-atolye-gelistirme"
+workers_dev = true
+routes = []
+vars = { SITE_ADRESI = "http://localhost:4321", API_ADRESI = "http://localhost:8787", ORTAM = "gelistirme" }
+d1_databases = [{ binding = "DB", database_name = "kipir-atolye-gelistirme", database_id = "yerel" }]
+r2_buckets = [{ binding = "DOSYALAR", bucket_name = "kipir-atolye-gelistirme" }]
+
+# Gizli değerler (wrangler secret put <AD>), dosyaya YAZMA:
+#   OTURUM_GIZLI           en az 32 rastgele bayt (ör. openssl rand -base64 48)
+#   GITHUB_ID, GITHUB_GIZLI GitHub OAuth uygulaması
+#   GOOGLE_ID, GOOGLE_GIZLI isteğe bağlı
+#   RESEND_ANAHTAR, EPOSTA_KIMDEN   e-posta kodu için (yoksa e-posta girişi kapalı)
+#   SIGHTENGINE_KULLANICI, SIGHTENGINE_GIZLI   otomatik tarama (yoksa her şey yalnız insan incelemesinden geçer)
+#   ACCESS_TAKIM, ACCESS_AUD   yönetim uçları için Cloudflare Access
+#   YONETIM_EPOSTA         acil uyarılar

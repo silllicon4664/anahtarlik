@@ -1,0 +1,33 @@
+{
+  "_not": "Site vitrini. 'yayinda' olanlar firmware/oyunlar/katalog.json'da (uygulamadan kurulur). Onizleme: python -I site/onizleme.py",
+  "ogeler": [
+    {"id": "sarkac", "ad": "Çift sarkaç", "alt": "Kaosun canlı gösterisi", "tur": "oyun", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "İki kollu bir sarkaç, başlangıçtaki minicik farkla bambaşka yollar çizer. Kollar ayrıldıkça süre sayacı ilerler.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-09"},
+    {"id": "diyalog", "ad": "Sohbet", "alt": "İki karakter durmadan konuşur", "tur": "oyun", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "İki küçük karakter konuşma baloncuklarıyla sohbet eder.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-09"},
+    {"id": "mantar", "ad": "Cıvık mantar", "alt": "Kendi kendine büyüyen canlı ağ", "tur": "oyun", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "Yem arayan bir cıvık mantar ağı karanlıkta parlayan damarlar örer.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-09"},
+    {"id": "lav", "ad": "Lav lambası", "alt": "Yavaşça yükselen sıcak mum", "tur": "oyun", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "Isınan mum yükselir, soğuyunca iner. Masada bekleyen anahtarlık için sakin bir ekran.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-09"},
+    {"id": "pinpon", "ad": "Masa tenisi", "alt": "İki bot karşılıklı oynar", "tur": "oyun", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "İki oyuncu spot ışıkları altında bitmeyen bir maç yapar.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-09"},
+    {"id": "saat", "ad": "Saat", "alt": "Kadranı telefonda seç, ibreleri kart çevirir", "tur": "saat", "durum": "yayinda", "yapan": "anahtarlik",
+     "aciklama": "Kadran telefonda çizilip pakete eklenir, ibreleri anahtarlık kendisi ilerletir; uygulama kapansa da saat durmaz. Uygulamada 7 kadran var: klasik, dijital, gece, pirinç, sarkaçlı, retro, su saati.", "kontrol": "Kendi kendine akar", "eklendi": "2026-11-11"},
+    {"id": "akvaryum", "ad": "Akvaryum", "alt": "Sürü hâlinde yüzen balıklar", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Balıklar sürü hâlinde yüzer; kabarcıklar, yosunlar, yem ve gece-gündüz var. Her açılışta başka bir akvaryum.", "kontrol": "Kendi kendine akar"},
+    {"id": "dama", "ad": "Türk daması", "alt": "İki bot karşılıklı oynar", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Türk damasının kurallarıyla iki bot maç yapar; her açılışta farklı bir maç.", "kontrol": "Kendi kendine akar"},
+    {"id": "hayat", "ad": "Hayat oyunu", "alt": "Conway'in hücreleri", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "64x64 hücrelik Hayat Oyunu. Sahne durunca ya da döngüye girince eskisi kor gibi söner, yeni tohum atılır.", "kontrol": "Kendi kendine akar"},
+    {"id": "karinca", "ad": "Karınca kolonisi", "alt": "Feromon iziyle yem taşıyan koloni", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Karıncalar yem bulur, iz bırakıp birbirini çağırır, yemi yuvaya taşır. Gün batınca yeni arazi kurulur.", "kontrol": "Kendi kendine akar"},
+    {"id": "kum", "ad": "Düşen kum", "alt": "Kum, su, ateş, bitki", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Kum, su, taş, bitki, ateş ve duman birbirine karışır. Sahne dolunca taban açılır, yeni düzen başlar.", "kontrol": "Kendi kendine akar"},
+    {"id": "labirent", "ad": "Labirent", "alt": "Fare peynirini arar", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Her seferinde yeni bir labirent örülür, fare peyniri arar ve iz bırakır. Sonra sıradaki algoritmayla yenisi.", "kontrol": "Kendi kendine akar"},
+    {"id": "tugla", "ad": "Tuğla kırma", "alt": "Raketi bot oynatır", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Klasik tuğla kırma; raketi bot oynatır, her açılışta farklı bölümler.", "kontrol": "Kendi kendine akar"},
+    {"id": "yilan", "ad": "Yılan", "alt": "Kendi kendine oynayan yılan", "tur": "oyun", "durum": "yakinda", "yapan": "anahtarlik",
+     "aciklama": "Yılan yemleri kendi bulur ve uzar; her açılışta başka bir oyun.", "kontrol": "Kendi kendine akar"}
+  ]
+}

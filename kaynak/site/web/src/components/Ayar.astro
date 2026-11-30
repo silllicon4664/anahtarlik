@@ -1,0 +1,9 @@
+---
+// Künye alanı: doluysa değeri, boşsa görünür "doldurulacak" işareti. KEP isteğe bağlı: boşsa "yok".
+import { AYAR } from '../veri/ayar';
+interface Props { alan: 'sorumlu' | 'adres' | 'eposta' | 'kep' | 'guncelleme' }
+const { alan } = Astro.props;
+const deger = AYAR[alan] as string;
+---
+{deger ? (alan === 'eposta' ? <a href={`mailto:${deger}`}>{deger}</a> : <Fragment>{deger}</Fragment>)
+  : alan === 'kep' ? <Fragment>yok</Fragment> : <mark class="eksik">[{alan} doldurulacak]</mark>}

@@ -1,0 +1,46 @@
+---
+import { u, sayfaVar } from '../veri/ayar';
+interface Props { saydam?: boolean; gizli?: boolean }
+const { saydam = false, gizli = false } = Astro.props;
+const yol = Astro.url.pathname;
+const menu = [
+  { ad: 'Keşfet', yol: '/kesfet' },
+  ...(sayfaVar('/atolye') ? [{ ad: 'Atölye', yol: '/atolye' }] : []),
+  { ad: 'Topluluk', yol: '/topluluk' },
+  { ad: 'Yardım', yol: '/yardim' },
+];
+const aktif = (y: string) => yol.startsWith(u(y));
+---
+<header class:list={['ust', { saydam }]}>
+  <div class="kap ic">
+    <a class="logo" href={u('/')} aria-label="Kıpır ana sayfa">
+      <svg viewBox="0 0 24 31" aria-hidden="true"><circle cx="12" cy="4.6" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2.5" y="7.5" width="19" height="23" rx="4.5" fill="var(--kasa)" stroke="currentColor" stroke-width="1.6"/><rect x="5.5" y="10.5" width="13" height="11" rx="1.4" fill="var(--ekran)"/><rect x="7.5" y="16" width="3" height="3" fill="var(--gunes)"/><rect x="12" y="13" width="3" height="3" fill="var(--mandalina)"/><rect x="14" y="24.5" width="4" height="1.8" rx="0.9" fill="currentColor" opacity=".45"/></svg>
+      <span>kıpır</span>
+    </a>
+    {!gizli && (
+      <nav aria-label="Ana menü">
+        {menu.map((m) => <a href={u(m.yol)} aria-current={aktif(m.yol) ? 'page' : undefined}>{m.ad}</a>)}
+        <a class="paylas" href={u(sayfaVar('/atolye/yukle') ? '/atolye/yukle' : '/paylas')} aria-current={aktif('/paylas') ? 'page' : undefined}>Paylaş</a>
+      </nav>
+    )}
+  </div>
+</header>
+
+<style>
+  .ust { position: relative; z-index: 20; }
+  .ust.saydam { position: absolute; inset: 0 0 auto; }
+  .ic { display: flex; align-items: center; gap: 16px; height: 84px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 650 26px/1 var(--baslik); letter-spacing: -0.02em; color: var(--murekkep); }
+  .logo svg { width: 24px; height: 31px; transition: transform 0.5s var(--zip); transform-origin: 50% 8%; }
+  .logo:hover svg { transform: rotate(-14deg); }
+  nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  nav a { text-decoration: none; font: 550 17px/1 var(--baslik); padding: 11px 14px; border-radius: var(--r1); transition: background-color 0.2s; }
+  nav a:hover, nav a[aria-current] { background: rgb(43 20 32 / 0.08); }
+  nav a.paylas { box-shadow: inset 0 0 0 2px var(--murekkep); margin-left: 6px; }
+  @media (max-width: 640px) {
+    .ic { height: auto; padding-top: 14px; padding-bottom: 10px; flex-wrap: wrap; }
+    nav { margin: 0 -10px; width: calc(100% + 20px); overflow-x: auto; scrollbar-width: none; }
+    nav a { padding: 12px 10px; white-space: nowrap; }
+    nav a.paylas { margin-left: auto; }
+  }
+</style>

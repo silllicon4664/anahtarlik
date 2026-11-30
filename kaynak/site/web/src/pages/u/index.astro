@@ -1,0 +1,18 @@
+---
+// /u/?ad=<takma-ad>: topluluk profilleri. Statik sitede tek kabuk; sunucu açıkken JS profili API'den doldurur.
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import ProfilSayfa from '../../components/atolye/ProfilSayfa.astro';
+import ProfilDuzenle from '../../components/atolye/ProfilDuzenle.astro';
+import { uretAvatar, type Yazar } from '../../veri/atolye';
+
+const bos = uretAvatar('profil');
+const kabuk: Yazar = {
+  ad: '', gorunen: 'Profil', unvan: '', serit: 'gunes', resmi: false, tanitim: '', avatar: bos.avatar, palet: bos.palet,
+};
+---
+<Taban baslik="Profil: Atölye" aciklama="Kıpır Atölye'sinde bir yapımcının profili.">
+  <Duyuru kisa />
+  <ProfilSayfa yazar={kabuk} dinamik />
+  <ProfilDuzenle />
+</Taban>

@@ -1,0 +1,33 @@
+---
+// Sunucu yokken bütün Atölye sayfalarında görünen tek duyuru. PUBLIC_API ayarlıyken çizilmez.
+import { u } from '../../veri/ayar';
+const canli = !!import.meta.env.PUBLIC_API;
+interface Props { kisa?: boolean }
+const { kisa = false } = Astro.props;
+---
+{!canli && (
+  <aside class="duyuru" aria-label="Atölye durumu">
+    <div class="kap ic">
+      <span class="isik" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p><b>Atölye açılıyor:</b> giriş ve yükleme sunucu kurulunca açılacak.
+      {!kisa && <span class="ek"> Şimdilik Kıpır ekibinin işlerini gezebilir, <a href={u('/rank')}>rank sistemine</a> göz atabilirsin.</span>}</p>
+    </div>
+  </aside>
+)}
+
+<style>
+  .duyuru { background: var(--erik); color: var(--krem); }
+  .ic { display: flex; align-items: center; gap: 14px; padding-top: 13px; padding-bottom: 13px; }
+  p { margin: 0; font-size: var(--kucuk); line-height: 1.45; }
+  b { color: var(--gunes); font-weight: 600; }
+  a { color: var(--krem); }
+  a:hover { color: var(--gunes); }
+  a:focus-visible { outline-color: var(--gunes); }
+  .ek { color: var(--seftali); }
+  .isik { display: inline-flex; gap: 3px; flex: none; }
+  .isik i { width: 7px; height: 7px; background: var(--gunes); border-radius: 1px; animation: yan 1.4s steps(1) infinite; }
+  .isik i:nth-child(2) { animation-delay: 0.23s; }
+  .isik i:nth-child(3) { animation-delay: 0.46s; }
+  @keyframes yan { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .isik i { animation: none; } }
+</style>

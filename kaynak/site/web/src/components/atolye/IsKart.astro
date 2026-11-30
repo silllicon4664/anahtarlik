@@ -1,0 +1,95 @@
+---
+// Atölye ızgara kartı: gerçek cihaz önizlemesi, ad, yapan (avatar + ad + rank), oy (yalnız sunucudan), Kıpır'a gönder.
+// Aynı işaretleme <template> olarak da basılır; sunucu açıkken JS kartları bundan üretir (data-alan kancaları).
+import Cihaz from '../Cihaz.astro';
+import PikselAvatar from './PikselAvatar.astro';
+import RankRozet from './RankRozet.astro';
+import { u } from '../../veri/ayar';
+import { kisaAd, turAdi, type AtolyeIs, type Yazar } from '../../veri/atolye';
+
+interface Props { is: AtolyeIs; yazar: Yazar; boyut?: number }
+const { is, yazar, boyut = 150 } = Astro.props;
+const SAHNE: Record<string, string> = { oyun: 'seftali', saat: 'gunes', gif: 'mandalina', resim: 'kagit' };
+const ara = [is.baslik, is.alt, ...is.etiketler].join(' ').toLocaleLowerCase('tr');
+const yolda = is.durum !== 'yayinda';
+---
+<article
+  class="is-kart"
+  style={`--sahne:var(--${SAHNE[is.tur] ?? 'seftali'})`}
+  data-is={is.id}
+  data-tur={is.tur}
+  data-etiketler={is.etiketler.map(kisaAd).join(' ')}
+  data-eklendi={is.eklendi ?? ''}
+  data-durum={is.durum}
+  data-ara={ara}
+>
+  <div class="sahne">
+    <span data-alan="onizleme"><Cihaz id={is.id} ad={is.baslik} boyut={boyut} /></span>
+  </div>
+  <div class="govde">
+    <h3><a class="ana-bag" href={u(`/atolye/${is.id}`)} data-alan="bag">{is.baslik}</a></h3>
+    <p class="alt" data-alan="alt">{is.alt}</p>
+    <div class="yapan">
+      <a class="yazar" href={u(`/u/${yazar.ad}`)} data-alan="yazar-bag">
+        <span data-alan="avatar"><PikselAvatar avatar={yazar.avatar} palet={yazar.palet} boyut={26} /></span>
+        <span data-alan="yazar">{yazar.gorunen}</span>
+      </a>
+      <span data-alan="rank"><RankRozet resmi={yazar.resmi} /></span>
+    </div>
+    <div class="eylem">
+      <span class="tur" data-alan="tur">{turAdi(is.tur)}</span>
+      <span class="oy" data-alan="oy" hidden>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9 6H6.5v3h-3V6H1z" fill="currentColor" /></svg>
+        <b data-alan="oy-sayi">0</b><span class="gizli"> oy</span>
+      </span>
+      {yolda
+        ? <span class="deneme">Kartta deneniyor</span>
+        : <a class="gonder" href={u(`/atolye/${is.id}#gonder`)} data-alan="gonder">Kıpır'a gönder</a>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .is-kart {
+    position: relative; display: flex; flex-direction: column; height: 100%;
+    background: var(--kagit); border-radius: var(--r2); overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--cizgi);
+    transition: transform 0.45s var(--zip), box-shadow 0.3s var(--yay);
+  }
+  .is-kart:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--cizgi), 0 18px 30px -22px var(--erik); }
+  .sahne { display: grid; place-items: center; padding: 40px 16px 22px; background: var(--sahne); isolation: isolate; }
+  .sahne :global(.cihaz) { transition: transform 0.6s var(--zip); }
+  .is-kart:hover .sahne :global(.cihaz) { transform: rotate(4deg) translateY(-3px); }
+  .govde { display: grid; gap: 10px; padding: 16px 18px 16px; flex: 1; align-content: start; }
+  h3 { font-size: 22px; line-height: 1.1; }
+  .ana-bag { text-decoration: none; color: var(--murekkep); }
+  .ana-bag::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .ana-bag:focus-visible { outline: none; }
+  .is-kart:has(.ana-bag:focus-visible) { outline: 3px solid var(--murekkep); outline-offset: 3px; }
+  .alt { margin: -4px 0 0; font-size: var(--kucuk); color: var(--murekkep-2); line-height: 1.35; }
+  .yapan { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .yazar {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+    text-decoration: none; font: 550 15px/1.2 var(--baslik); padding: 2px 0;
+  }
+  .yazar:hover span:last-child { text-decoration: underline; }
+  .yazar > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eylem { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--cizgi); }
+  .tur { font: 500 14px/1 var(--piksel); color: var(--murekkep-2); }
+  .oy { display: inline-flex; align-items: center; gap: 4px; font: 600 14px/1 var(--piksel); font-variant-numeric: tabular-nums; }
+  .oy[hidden] { display: none; }
+  .oy svg { width: 11px; height: 11px; }
+  .gonder {
+    position: relative; z-index: 1; margin-left: auto;
+    font: 600 15px/1 var(--baslik); text-decoration: none; color: var(--kagit); background: var(--murekkep);
+    padding: 9px 13px; border-radius: var(--r1); white-space: nowrap;
+    transition: transform 0.35s var(--zip), background-color 0.2s;
+  }
+  .gonder:hover { background: var(--ahududu); transform: rotate(-2deg); }
+  .gonder:active { transform: scale(0.96); }
+  .deneme { margin-left: auto; font: 500 14px/1.2 var(--piksel); color: var(--ahududu); text-align: right; }
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .is-kart:hover, .is-kart:hover .sahne :global(.cihaz), .gonder:hover { transform: none; }
+  }
+</style>

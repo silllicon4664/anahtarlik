@@ -1,0 +1,89 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Güvenlik ve denetim" aciklama="Kıpır topluluğunda yüklenen fotoğraf ve GIF'ler nasıl denetleniyor, yasa dışı içerikte ne yapılıyor.">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Güvenlik ve denetim</h1>
+<p class="giris">Topluluğa yüklenen her fotoğraf ve GIF, yayına çıkmadan önce makine ve insan tarafından taranır.
+Bu sayfa neyi, nasıl ve ne kadar sürede yaptığımızı açıkça anlatır.</p>
+<p class="guncel">Son güncelleme: <Ayar alan="guncelleme" /></p>
+
+<nav class="icindekiler" aria-label="Bölümler"><b>Bu sayfada</b><ol>
+<li><a href="#katmanlar">Denetim katmanları</a></li>
+<li><a href="#esikler">Kararlar ve süreler</a></li>
+<li><a href="#cocuk">Çocuk istismarı içeriğinde</a></li>
+<li><a href="#kod">Oyun paketleri ve kod güvenliği</a></li>
+<li><a href="#yas">Yaş</a></li>
+<li><a href="#kayit">Ne kaydediyoruz</a></li>
+<li><a href="#sinir">Sınırlarımız</a></li>
+</ol></nav>
+
+<h2 id="katmanlar">1. Denetim katmanları</h2>
+<ol class="akis">
+<li><b>Telefonda ön kontrol.</b> Uygulama dosyayı göndermeden önce birkaç karesini cihazda çalışan bir görüntü sınıflandırıcıyla tarar. Açıkça uygunsuz görünen dosya hiç gönderilmez. Bu katman yalnız kullanıcıyı uyarmak içindir; asıl karar sunucuda verilir.</li>
+<li><b>Bekleme alanı.</b> Gelen dosya herkese kapalı bir alana konur. Onaylanmadan hiçbir adresten görünmez.</li>
+<li><b>Sunucuda otomatik tarama.</b> Fotoğraflar bütün olarak, GIF'ler en çok 8 kare eşit aralıkla örneklenerek çıplaklık, cinsel içerik ve şiddet için taranır. En yüksek kare puanı karar için kullanılır.</li>
+<li><b>Daha önce kaldırılanlara benzerlik.</b> Kaldırılan her içeriğin algısal özeti (görüntü parmak izi) tutulur; aynı ya da çok benzer içerik yeniden yüklenirse reddedilir.</li>
+<li><b>İnsan incelemesi.</b> Otomatik taramadan geçen içerik de yayından önce bir insan tarafından görülür (hacim çok artarsa yalnız şüpheli olanlar).</li>
+<li><b>Yayında bilinen istismar içeriği taraması.</b> Yayındaki dosyalar, barındırma sağlayıcımızın bilinen çocuk istismarı görüntüleri listesiyle eşleştirme aracından geçer.</li>
+<li><b>Bildirim.</b> Her içerikte “Bildir” bağlantısı vardır. Bildirilen içerik incelenene kadar gizlenir.</li>
+</ol>
+
+<h2 id="esikler">2. Kararlar ve süreler</h2>
+<div class="tablo">
+<table>
+<thead><tr><th>Durum</th><th>Ne olur</th><th>Hedef süre</th></tr></thead>
+<tbody>
+<tr><td>Tarama temiz</td><td>İnsan onayından sonra yayın</td><td>48 saat</td></tr>
+<tr><td>Tarama şüpheli</td><td>Yayına çıkmaz, insan incelemesine gider</td><td>48 saat</td></tr>
+<tr><td>Tarama açıkça uygunsuz</td><td>Reddedilir, parmak izi engel listesine eklenir</td><td>Anında</td></tr>
+<tr><td>Kullanıcı bildirimi</td><td>İçerik gizlenir, incelenir</td><td>Gizleme anında, karar 24 saat</td></tr>
+<tr><td>Yasal kaldırma talebi / mahkeme ya da kurum kararı</td><td>Erişim kapatılır</td><td>En geç 4 saat</td></tr>
+<tr><td>Telif şikâyeti</td><td>Yükleyene bildirilir, içerik kaldırılır</td><td>3 gün içinde</td></tr>
+</tbody>
+</table>
+</div>
+<p>Reddedilen ya da kaldırılan içerik için yükleyene kısa bir gerekçe gönderilir (e-posta bıraktıysa). İtiraz yolu <a href={u('/bildir#itiraz')}>burada</a>.</p>
+
+<h2 id="cocuk">3. Çocuk istismarı içeriğinde</h2>
+<p>Bu konuda sıfır tolerans uygulanır. Böyle bir içerik tespit edilirse:</p>
+<ol>
+<li>Erişim hemen kapatılır. İçerik <b>indirilmez, kopyalanmaz, kimseye iletilmez</b>; inceleyen kişi dahil.</li>
+<li>Yükleme zamanı, içerik kimliği, parmak izi ve bağlantı kayıtları korunur.</li>
+<li>Durum <a href="https://www.ihbarweb.org.tr">İhbar Web</a>'e ve Cumhuriyet Başsavcılığına bildirilir; kayıtlar yalnız yetkili makamlarla paylaşılır.</li>
+<li>Aynı kaynaktan gelen tüm yüklemeler durdurulur.</li>
+</ol>
+<p>Sen böyle bir şeye rastlarsan: ekran görüntüsü alma, indirme, paylaşma. <a href={u('/bildir')}>Bize bildir</a> ve <a href="https://www.ihbarweb.org.tr">ihbarweb.org.tr</a> ya da <b>166</b> üzerinden ihbar et.</p>
+
+<h2 id="kod">4. Oyun paketleri ve kod güvenliği</h2>
+<ul>
+<li>Kıpır'da çalışan oyun ve canlı ekran paketleri <b>yalnız geliştirici imzasıyla</b> yayınlanır. Uygulama, imzası tutmayan paketi kabul etmez.</li>
+<li>Topluluktan gelen kod doğrudan yayınlanmaz; incelenir, kartta denenir, sonra imzalanır.</li>
+<li>Topluluk yalnız veri paylaşabilir (resim, GIF, kadran). Bu dosyalar Kıpır'da kod olarak çalışmaz.</li>
+<li>Bir güvenlik açığı bulduysan lütfen herkese açık paylaşmadan önce <a href={u('/kunye')}>bize yaz</a>.</li>
+</ul>
+
+<h2 id="yas">5. Yaş</h2>
+<p>Siteye bakmak ve hazır içerikleri Kıpır'a göndermek herkese açıktır; sitede yaş sınırı gerektiren içerik bulunmaz.
+Topluluğa <b>yükleme yapmak için 16 yaşından büyük olmalı ya da velinden izin almış olmalısın</b>; yükleme sırasında bunu onaylarsın.
+Yaşını kanıtlamanı istemiyoruz ve kimlik bilgisi toplamıyoruz.</p>
+
+<h2 id="kayit">6. Ne kaydediyoruz</h2>
+<p>Yasal yükümlülük gereği yükleme ve bildirim işlemlerinin zamanı, IP adresi ve içerik kimliği <b>1 yıl</b> saklanır, sonra silinir.
+Ayrıntılar: <a href={u('/gizlilik')}>Gizlilik (KVKK aydınlatma metni)</a>.</p>
+
+<h2 id="sinir">7. Sınırlarımız</h2>
+<p>Otomatik tarama araçları hata yapabilir; özellikle küçük piksel çizimlerde masum bir resmi şüpheli sayabilir ya da tersini yapabilir.
+Bu yüzden insan incelemesini kaldırmıyoruz. Gözümüzden bir şey kaçtıysa <a href={u('/bildir')}>bildir</a>; hızla bakarız.</p>
+</div>
+</main>
+</Taban>
+
+<style>
+  .tablo { overflow-x: auto; margin: 14px 0; }
+  .tablo table { margin: 0; overflow-wrap: break-word; hyphens: auto; }
+  @media (max-width: 480px) { .metin .tablo th, .metin .tablo td { padding: 8px 7px; } }
+</style>

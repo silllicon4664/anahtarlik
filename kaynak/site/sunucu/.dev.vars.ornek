@@ -1,0 +1,4 @@
+# Kopyala: cp .dev.vars.ornek .dev.vars  (git'e girmez). Yalnız yerel deneme için.
+OTURUM_GIZLI=yerel-deneme-icin-uzun-rastgele-bir-dizi-yaz-buraya-0123456789
+GITHUB_ID=
+GITHUB_GIZLI=

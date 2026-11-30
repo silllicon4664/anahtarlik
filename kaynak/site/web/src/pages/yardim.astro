@@ -1,0 +1,49 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Yardım" aciklama="Kıpır kurulum ve bağlantı sorunlarına adım adım çözümler." zemin="gunes">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Yardım</h1>
+<p class="giris">En sık karşılaşılan sorunlar. Burada çözemezsen <a href={u('/kunye')}>bize yaz</a>.</p>
+<p class="kutu">Kıpır'ı hediye olarak mı aldın? Uygulamayı kurmak için: <a href={u('/kur')}>kurulum sayfası</a>.</p>
+
+<nav class="icindekiler" aria-label="Konular"><b>Konular</b><ol>
+<li><a href="#kurulum">Uygulama kurulmuyor</a></li>
+<li><a href="#baglanti">Kıpır'a bağlanamıyorum</a></li>
+<li><a href="#ev-wifi">Ev Wi-Fi'ı ya da telefon hotspot'u eklemek</a></li>
+<li><a href="#ekran">Ekran donuyor ya da bozuk görünüyor</a></li>
+<li><a href="#sarj">Şarj ve pil</a></li>
+<li><a href="#iphone">iPhone ile kullanılır mı?</a></li>
+</ol></nav>
+
+<h2 id="kurulum">Uygulama kurulmuyor</h2>
+<ul>
+<li><b>“Bu kaynaktan yüklemeye izin verilmiyor”:</b> Ayarlar → Uygulamalar → kullandığın tarayıcı → “Bilinmeyen uygulamaları yükle” → izin ver. Sonra indirilen dosyayı yeniden aç.</li>
+<li><b>Play Protect uyarısı:</b> Uygulama Play Store'da olmadığı için çıkar. “Ayrıntılar” → “Yine de yükle”.</li>
+<li><b>“Uygulama yüklenmedi”:</b> Telefonda eski bir sürüm varsa ve farklı imzalıysa olur. Eski uygulamayı kaldırıp yeniden kur.</li>
+</ul>
+
+<h2 id="baglanti">Kıpır'a bağlanamıyorum</h2>
+<ol>
+<li>Kıpır'ın arkasındaki <b>Wi-Fi anahtarının açık</b> olduğundan emin ol.</li>
+<li>Telefonda <b>konum</b> açık olsun: Android, Wi-Fi ağlarını görmek için bunu istiyor. Konumunu kimseye göndermiyoruz.</li>
+<li>Bağlanınca Android “Bu ağda internet yok” diyebilir: <b>“Bağlı kal”</b>ı seç. Yoksa telefon mobil veriye kayar.</li>
+<li>Olmadıysa Wi-Fi anahtarını kapatıp 3 saniye sonra aç, uygulamada yeniden dene.</li>
+</ol>
+
+<h2 id="ev-wifi">Ev Wi-Fi'ı ya da telefon hotspot'u eklemek</h2>
+<p>Kıpır yalnız <b>2.4 GHz</b> ağları görür. Telefon hotspot'u kullanıyorsan hotspot ayarlarında “2.4 GHz” ya da “Uyumluluğu artır” seçeneğini aç. Ağı uygulamanın <b>Bağlantı</b> sekmesinden eklersin; Kıpır bir dahaki açılışta kendisi bağlanır.</p>
+
+<h2 id="ekran">Ekran donuyor ya da bozuk görünüyor</h2>
+<p>Wi-Fi anahtarını kapatıp açmak çoğu zaman yeter. Sürüyorsa Kıpır'ı şarja tak; pil zayıfken Wi-Fi ekranı etkileyebilir. Tekrar ediyorsa ne zaman olduğunu bize yaz.</p>
+
+<h2 id="sarj">Şarj ve pil</h2>
+<p>Kutusundan çıkan kabloyla şarj olur. Wi-Fi açıkken pil daha çabuk biter; yalnız resim gösterirken Wi-Fi'ı kapatmak pili uzatır.</p>
+
+<h2 id="iphone">iPhone ile kullanılır mı?</h2>
+<p>Şimdilik hayır; uygulama yalnız Android'de var.</p>
+</div>
+</main>
+</Taban>

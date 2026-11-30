@@ -1,0 +1,31 @@
+---
+// XP çubuğu: 20 piksellik şerit, seviyedeki ilerleme kadar dolar. XP gerçek değer (sunucudan ya da yeni hesap: 0).
+import { seviyeBul } from '../../veri/atolye-rank';
+interface Props { xp: number; kimlik?: string; koyu?: boolean }
+const { xp, kimlik = 'xp-' + Math.random().toString(36).slice(2, 7), koyu = false } = Astro.props;
+const d = seviyeBul(xp);
+const dolu = Math.round(d.ilerleme * 20);
+---
+<div class:list={['xp', { koyu }]} data-xp-cubuk>
+  <div class="ust-satir">
+    <span id={kimlik} class="sev">Seviye <span data-alan="sev-no">{d.seviye.no}</span>: <b data-alan="sev-ad">{d.seviye.ad}</b></span>
+    <span class="sayi" data-alan="xp-sayi">{d.sonraki ? `${d.xp} / ${d.sonraki.esik} XP` : `${d.xp} XP`}</span>
+  </div>
+  <div class="serit" role="meter" aria-labelledby={kimlik} aria-valuemin={d.seviye.esik} aria-valuemax={d.sonraki?.esik ?? d.xp} aria-valuenow={d.xp}>
+    {Array.from({ length: 20 }, (_, i) => <i class:list={{ dolu: i < dolu }}></i>)}
+  </div>
+  <p class="sonraki" data-alan="xp-kalan">{d.sonraki ? `${d.sonraki.ad} için ${d.kalan} XP kaldı.` : 'En üst seviye.'}</p>
+</div>
+
+<style>
+  .xp { display: grid; gap: 8px; }
+  .ust-satir { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: var(--kucuk); }
+  .sev b { font-family: var(--baslik); font-weight: 600; }
+  .sayi { font: 500 15px/1.4 var(--piksel); font-variant-numeric: tabular-nums; }
+  .serit { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; padding: 4px; background: var(--ekran); border-radius: 8px; }
+  .serit i { height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--kagit) 14%, transparent); }
+  .serit i.dolu { background: var(--gunes); }
+  .serit i.dolu:nth-child(4n) { background: var(--mandalina); }
+  .sonraki { margin: 0; font-size: 15px; color: var(--murekkep-2); }
+  .koyu .sonraki { color: var(--seftali); }
+</style>

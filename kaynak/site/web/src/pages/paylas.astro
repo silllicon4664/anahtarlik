@@ -1,0 +1,97 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { u, sayfaVar } from '../veri/ayar';
+---
+<Taban baslik="Paylaş" aciklama="Kıpır topluluğuna fotoğraf, GIF, piksel çizim ya da oyun fikri gönder." zemin="gunes">
+{sayfaVar('/atolye') && (
+  <a class="atolye-gecis" href={u('/atolye')}>Topluluk artık Atölye'de: eserlere bak, oy ver, yükle</a>
+)}
+<main class="paylas">
+  <section class="bant giris-bant">
+    <div class="kap">
+      <h1>Paylaş</h1>
+      <p class="giris">Kendi fotoğrafın, piksel çizimin, GIF'in ya da saat kadranın başkalarının Kıpır'ında da dönsün.
+      Oyun ya da canlı ekran fikrin varsa onu da gönderebilirsin.</p>
+
+      <div class="kutu uyari"><b>Topluluk yüklemesi henüz açılmadı.</b> Önce denetim sistemi kuruluyor: yüklenen her şey yayından önce taranacak.
+      Açılınca uygulamadaki Kütüphane'de “Toplulukla paylaş” düğmesi çıkacak.</div>
+
+      <h2 class="gizli-baslik">Neler gönderebilirsin</h2>
+      <ul class="turler">
+        <li class="tur foto">
+          <h3>Fotoğraf ve sahne</h3>
+          <p>Manzara, eşya, hayvan, kendi çektiğin her şey. Kişi fotoğrafı topluluğa gitmez.</p>
+        </li>
+        <li class="tur piksel">
+          <h3>Piksel çizim ve GIF</h3>
+          <p>128x128 için çizilmiş işler en iyi görünür. Uygulama boyutu kendisi ayarlar.</p>
+        </li>
+        <li class="tur oyun">
+          <h3>Oyun fikri</h3>
+          <p>Fikrini ya da kaynak kodunu gönder; kartta denendikten ve imzalandıktan sonra adınla yayınlanır.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bant akis-bant" aria-labelledby="ne-olur">
+    <div class="kap dar">
+      <h2 id="ne-olur">Yükleyince ne olur?</h2>
+      <ol class="akis">
+        <li><b>Telefonda ilk kontrol.</b> Uygulama dosyayı göndermeden önce boyutuna ve biçimine bakar, kişi fotoğrafı gibi görünenler için seni uyarır.</li>
+        <li><b>Otomatik tarama.</b> Sunucu her resmi ve GIF'in karelerini çıplaklık, şiddet ve yasa dışı içerik için tarar. Şüpheli olan yayına çıkmaz.</li>
+        <li><b>İnsan incelemesi.</b> Taramadan geçenler de yayından önce bir insan tarafından kontrol edilir. Hedef: 48 saat.</li>
+        <li><b>Yayın.</b> Onaylanan iş “yapan: @takmaadın” ile Keşfet'e düşer, herkes Kıpır'ına gönderebilir.</li>
+        <li><b>Bildirim.</b> Yayındaki her işte “Bildir” bağlantısı var; bildirilen iş incelenene kadar gizlenir.</li>
+      </ol>
+      <p class="not">Ayrıntılar için <a href={u('/guvenlik')}>Güvenlik ve denetim</a>, <a href={u('/kurallar')}>Topluluk kuralları</a> ve <a href={u('/gizlilik')}>Gizlilik</a> sayfalarına bak.</p>
+    </div>
+  </section>
+
+  <section class="bant oyun-bant" aria-labelledby="oneri">
+    <div class="kap dar">
+      <h2 id="oneri">Oyun önerisi</h2>
+      <p>Oyun paketleri Kıpır'da tam yetkiyle çalışır, bu yüzden <b>topluluktan gelen kod doğrudan yayınlanmaz</b>.
+      Önerin incelenir, gerekirse yeniden yazılır, kartta denenir ve geliştirici imzasıyla yayınlanır; sayfasında “öneren: @takmaadın” yazar.
+      Kaynak kodun herkese açılmaz.</p>
+      <p class="sira"><a class="dugme" href={u('/kunye')}>Oyun fikrini e-postayla gönder</a></p>
+    </div>
+  </section>
+</main>
+</Taban>
+
+<style>
+  .bant { padding: clamp(48px, 7vw, 96px) 0; }
+  .giris-bant { padding-top: clamp(28px, 5vw, 64px); }
+  .dar > * { max-width: 780px; }
+  h1 { font-size: var(--dev); line-height: 0.86; letter-spacing: -0.04em; margin-bottom: 20px; }
+  .giris { color: var(--murekkep); }
+  .kutu.uyari { max-width: 640px; font-size: var(--metin); }
+
+  .gizli-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .turler { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 16px; }
+  .tur { border-radius: var(--r2); padding: 28px 26px 30px; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; }
+  .tur h3 { font-size: clamp(26px, 2.8vw, 38px); margin-bottom: 12px; }
+  .tur p { margin: 0; color: var(--murekkep); max-width: 34ch; }
+  .foto { background: var(--kagit); transform: rotate(-1.2deg); }
+  .piksel { background: var(--seftali); transform: translateY(14px); }
+  .oyun { background: var(--mandalina); transform: rotate(1deg); }
+
+  .akis-bant { background: var(--seftali); }
+  .akis-bant h2, .oyun-bant h2 { margin-bottom: 20px; }
+  .akis { margin-bottom: 24px; }
+  .akis li { font-size: var(--metin); }
+  .not { font-size: 16px; }
+
+  .oyun-bant { background: var(--mandalina); }
+  .oyun-bant p { max-width: 62ch; }
+  .oyun-bant .sira { margin-top: 28px; }
+
+  @media (max-width: 820px) {
+    .turler { grid-template-columns: 1fr; }
+    .tur { min-height: 0; }
+    .foto, .piksel, .oyun { transform: none; }
+  }
+  .atolye-gecis { display: block; text-align: center; background: var(--murekkep); color: var(--gunes); font: 600 17px var(--baslik); padding: 14px 20px; text-decoration: none; }
+  .atolye-gecis:hover { color: var(--krem); }
+</style>

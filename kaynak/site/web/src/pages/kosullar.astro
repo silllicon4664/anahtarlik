@@ -1,0 +1,58 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Kullanım koşulları" aciklama="Kıpır uygulaması ve topluluk sitesinin kullanım koşulları.">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Kullanım koşulları</h1>
+<p class="giris">Siteyi, uygulamayı ve topluluğu kullanarak bu koşulları kabul etmiş olursun. Kısa ve anlaşılır tutmaya çalıştık.</p>
+<p class="guncel">Son güncelleme: <Ayar alan="guncelleme" /></p>
+
+<h2>1. Hizmet</h2>
+<p>Bu site ve uygulama, <Ayar alan="sorumlu" /> tarafından ücretsiz olarak, kâr amacı gütmeden sunulur. Bir şirket değil, bağımsız bir kişinin projesidir.
+Hizmet “olduğu gibi” sunulur; kesintisiz çalışacağı garanti edilmez ve önceden haber vermeden değişebilir ya da sona erebilir.
+Kıpır bu site olmadan da çalışmaya devam eder.</p>
+
+<h2>2. Roller ve sorumluluk</h2>
+<ul>
+<li>5651 sayılı Kanun kapsamında topluluğa yüklenen içerikler bakımından biz <b>yer sağlayıcıyız</b>; içeriği yükleyen kişi <b>içerik sağlayıcıdır</b> ve yüklediğinden kendisi sorumludur.</li>
+<li>Yer sağlayıcı olarak yüklenen her şeyi önceden kontrol etme yükümlülüğümüz yoktur; yine de <a href={u('/guvenlik')}>yayından önce tarıyor ve inceliyoruz</a>.</li>
+<li>Hukuka aykırı içerikten haberdar olduğumuzda yayından kaldırırız.</li>
+</ul>
+
+<h2>3. Yüklediğin içerik</h2>
+<ul>
+<li>Yüklediğin işin hakları sende kalır.</li>
+<li>Yükleyerek bize, işi sitede ve uygulamada göstermek, diğer kullanıcıların kendi Kıpırlarına göndermesine izin vermek için ücretsiz, dünya çapında, münhasır olmayan bir izin verirsin. İşini sildiğinde ya da silinmesini istediğinde bu izin yeni kullanımlar için sona erer (zaten Kıpır'ına göndermiş olanlardan geri alınamaz).</li>
+<li>Yüklediğin şeyin sana ait olduğunu ya da paylaşma iznin bulunduğunu, içindeki kişilerin iznini aldığını kabul edersin.</li>
+<li><a href={u('/kurallar')}>Topluluk kurallarına</a> aykırı içerik önceden haber verilmeden kaldırılabilir.</li>
+</ul>
+
+<h2>4. Yaş</h2>
+<p>Topluluğa yükleme yapmak için 16 yaşından büyük olmalı ya da velinin iznini almış olmalısın.</p>
+
+<h2>5. Yasak kullanım</h2>
+<ul>
+<li>Sistemi aşırı yüklemek, otomatik toplu yükleme yapmak, denetimi atlatmaya çalışmak</li>
+<li>Uygulamayı ya da Kıpır'ın yazılımını başkalarına zarar verecek şekilde değiştirip dağıtmak</li>
+<li>İmzasız oyun paketlerini başkalarının Kıpır'ına kurdurmaya çalışmak</li>
+</ul>
+
+<h2>6. Oyun paketleri</h2>
+<p>Oyun ve canlı ekran paketleri yalnız geliştirici imzasıyla dağıtılır. Topluluktan gelen önerilerde öneren kişinin adı belirtilir; paketin kaynak kodu yayınlanmaz.
+Öneri gönderen kişi, önerinin yeniden yazılarak yayınlanmasına izin vermiş olur.</p>
+
+<h2>7. Sorumluluğun sınırı</h2>
+<p>Ücretsiz bir hobi hizmeti olduğu için, kanunun izin verdiği ölçüde, hizmetin kullanımından doğan dolaylı zararlardan sorumluluk kabul edilmez.
+Tüketici olarak kanundan doğan hakların saklıdır.</p>
+
+<h2>8. Değişiklikler ve uygulanacak hukuk</h2>
+<p>Koşullar değişirse bu sayfada tarih güncellenir; önemli değişiklikler uygulamada da duyurulur. Türk hukuku uygulanır.</p>
+
+<h2>9. İletişim</h2>
+<p><a href={u('/kunye')}>Künye ve iletişim</a> sayfasında.</p>
+</div>
+</main>
+</Taban>

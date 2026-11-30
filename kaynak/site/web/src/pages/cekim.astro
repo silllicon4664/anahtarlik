@@ -1,0 +1,474 @@
+---
+// Tanıtım videosu çekim sahnesi. Yalnız yerel çekim için: hiçbir sayfadan bağlantı verilmez, arama motoruna kapalı.
+// Zaman çizelgesi tamamen t'ye bağlı (kare n -> t = n / 30 sn). Yay ve sarkaç fiziği 1/240 sn sabit adımla baştan
+// simüle edilir; aynı kare her zaman aynı çıkar. Gerçek kasa (govde.stl), gerçek ekran şeritleri; iç parça yok.
+// Kullanım: önce `python -I araclar/video_kaydet.py`, sonra konsolda `await cek(0, 720); await bitir()`.
+// Önizleme: ?oynat (canlı, ss=1), ?kare=N (tek kare). Süper örnekleme: ?ss=2 (varsayılan).
+import '../styles/tokens.css';
+import veri from '../veri/ogeler.json';
+
+const adlar = Object.fromEntries(veri.ogeler.map((o) => [o.id, { ad: o.ad, alt: o.alt }]));
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Çekim</title>
+</head>
+<body>
+  <canvas id="cikti" width="1920" height="1080"></canvas>
+  <p id="durum">yükleniyor</p>
+  <script type="application/json" id="adlar" set:html={JSON.stringify(adlar)} />
+</body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; background: var(--murekkep); }
+  #cikti { display: block; width: min(100vw, calc(100vh * 16 / 9)); height: auto; margin: 0 auto; }
+  #durum { position: fixed; left: 8px; bottom: 4px; margin: 0; font: 12px ui-monospace, monospace; color: var(--krem); opacity: 0.7; }
+</style>
+
+<script>
+  import { Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, SRGBColorSpace, Texture, TextureLoader } from 'three';
+  import { Anahtarlik, rendererKur, SARKAC_Y, varliklariYukle, Yay } from '../scripts/anahtarlik3b';
+
+  // ---------- sabitler
+  const W = 1920, H = 1080, FPS = 30, SURE = 24, TOPLAM = SURE * FPS;
+  const ALT_ADIM = 8;                                   // kare başına fizik adımı (1/240 sn)
+  const DERECE = Math.PI / 180, TUR = Math.PI * 2;
+  const KAMERA_Z = 300, FOV = 30;
+  const WPP = (2 * KAMERA_Z * Math.tan((FOV / 2) * DERECE)) / H;   // dünya birimi / piksel
+  const prm = new URLSearchParams(location.search);
+  const OYNAT = prm.has('oynat');
+  const SS = Math.min(3, Math.max(1, Number(prm.get('ss') || (OYNAT ? 1 : 2))));
+  const TABAN = import.meta.env.BASE_URL;
+
+  const css = getComputedStyle(document.documentElement);
+  const renk = (ad: string) => {
+    const v = css.getPropertyValue('--' + ad).trim();
+    if (!v) throw new Error('belirteç yok: --' + ad);
+    return v;
+  };
+  const R = {
+    krem: renk('krem'), gunes: renk('gunes'), mandalina: renk('mandalina'), domates: renk('domates'), ahududu: renk('ahududu'),
+    seftali: renk('seftali'), erik: renk('erik'), murekkep: renk('murekkep'), murekkep2: renk('murekkep-2'), kagit: renk('kagit'),
+  };
+  const FRED = '"Fredoka Variable"', BRIC = '"Bricolage Grotesque Variable"', PIX = '"Pixelify Sans Variable"';
+  const ADLAR: Record<string, { ad: string; alt: string }> = JSON.parse(document.getElementById('adlar')!.textContent || '{}');
+
+  // ---------- yardımcılar
+  const sinirla = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+  const ara = (t: number, a: number, b: number) => sinirla((t - a) / (b - a), 0, 1);
+  const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+  /** CSS cubic-bezier (tokens.css'teki --yay ve --zip eğrileri) */
+  function bezier(x1: number, y1: number, x2: number, y2: number) {
+    const bx = (u: number) => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3;
+    const by = (u: number) => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+    return (x: number) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let a = 0, b = 1;
+      for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (bx(m) < x) a = m; else b = m; }
+      return by((a + b) / 2);
+    };
+  }
+  const YAY = bezier(0.22, 1, 0.36, 1);
+  const ZIP = bezier(0.34, 1.56, 0.64, 1);
+  const IO = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+  const X = (oran: number) => oran * W * WPP;          // ekran genişliği oranı -> dünya birimi (merkezden)
+  function tohum(s: number) {                          // mulberry32: aynı tohum, aynı pikseller
+    return () => {
+      s |= 0; s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- zaman çizelgesi
+  // 0-4 giriş (güneş) | 4-10 yakın tur, ekranlar (krem) | 10-16 dört mod kartı | 16-24 dönüş ve kapanış (güneş)
+  const KART_T = [9.85, 11.35, 12.85, 14.35];
+  const KARTLAR = [
+    { kelime: 'Ekran', alt: 'Fotoğrafın, GIF’in, videon.', zemin: R.seftali, yazi: R.ahududu, altYazi: R.murekkep },
+    { kelime: 'Oyun', alt: 'Yılan, tuğla kırma, labirent.', zemin: R.ahududu, yazi: R.gunes, altYazi: R.krem },
+    { kelime: 'Saat', alt: 'Kadranını telefonda seç.', zemin: R.mandalina, yazi: R.erik, altYazi: R.erik },
+    { kelime: 'Müzik', alt: 'Çalan şarkının kapağı ve ilerlemesi.', zemin: R.erik, yazi: R.gunes, altYazi: R.seftali },
+  ];
+  const TUR_LISTE: [string, number][] = [['lav', 4.2], ['akvaryum', 5.3], ['hayat', 6.4], ['kum', 7.5], ['sarkac', 8.6]];
+  // ekran olayları: donus=true ise cihaz yarım tur dönmeden değişmez (arka yüz kameradayken)
+  const EKRANLAR = [
+    { t: 0, id: 'lav', donus: false },
+    ...TUR_LISTE.slice(1).map(([id, t]) => ({ t, id, donus: false })),
+    { t: KART_T[0], id: 'karinca', donus: true },
+    { t: KART_T[1], id: 'tugla', donus: true },
+    { t: KART_T[2], id: 'saat', donus: true },
+    { t: 16.0, id: 'lav', donus: false },             // cihaz arkası dönükken: görünmeden değişir
+  ];
+
+  type Hedef = { x: number; y: number; s: number; yaw: number; egim: number; ruzgar: number; yawSon?: number };
+  const S2_SON_YAW = -0.5 + 0.72;
+  // kart dönüşleri: [başlangıç zamanı, varış açısı]; Müzik kartında cihaz arkasını döner
+  // (gerçek müzik ekranı çıktısı yok; uydurma ekran gösterilmez)
+  const KART_YAW: [number, number][] = [
+    [KART_T[0], -0.3 + TUR], [KART_T[1], -0.3 + 2 * TUR], [KART_T[2], -0.3 + 3 * TUR], [KART_T[3] - 0.25, 3 * TUR + 2.7],
+  ];
+  function hedef(t: number): Hedef {
+    if (t < 3.85) return { x: X(0.24), y: -5, s: 1.25, yaw: (-22 + 10 * ara(t, 0, 4)) * DERECE, egim: 6 * DERECE, ruzgar: 1 };
+    if (t < KART_T[0]) {
+      const p = ara(t, 3.85, 9.85), e = IO(p), s = 1.66 + 0.16 * p;
+      return { x: X(0.19), y: 3 - 12.2 * s, s, yaw: -0.5 + 0.72 * e, egim: 0.13 - 0.07 * e, ruzgar: 0.25 };
+    }
+    if (t < 15.85) {
+      let i = 0;
+      KART_YAW.forEach(([bas], k) => { if (t >= bas) i = k; });
+      const [bas, son] = KART_YAW[i], onceki = i ? KART_YAW[i - 1][1] : S2_SON_YAW;
+      const yaw = lerp(onceki, son, YAY(ara(t, bas, bas + 0.8)));
+      return { x: X(0.25), y: -5, s: 1.3, yaw, yawSon: son, egim: 0.1, ruzgar: 0 };
+    }
+    if (t < 20.2) {
+      const e = IO(ara(t, 15.9, 20.1));
+      return { x: 0, y: -8, s: 1.3 + 0.15 * e, yaw: 3 * TUR + 2.7 + (TUR - 0.15 - 2.7) * e, egim: 0.34 - 0.27 * e, ruzgar: 0.3 };
+    }
+    return { x: X(0.23), y: -6, s: 1.35, yaw: 4 * TUR - 0.32, egim: 0.07, ruzgar: 0.8 };
+  }
+
+  // ---------- fizik (site ile aynı yaylar ve sarkaç, sabit adım)
+  class Sim {
+    n = 0;
+    px: Yay; py: Yay; ol: Yay; yaw: Yay; egim: Yay;
+    teta = 0.42; tetaH = 0; oncekiX: number; oncekiVx = 0;
+    ekranId = EKRANLAR[0].id; ekranBas = 0; olay = 1;
+    constructor() {
+      const h = hedef(0);
+      this.px = new Yay(h.x, 170, 26); this.py = new Yay(h.y + 130, 170, 22); this.ol = new Yay(h.s, 120, 22);
+      this.yaw = new Yay(h.yaw, 90, 17); this.egim = new Yay(h.egim, 60, 13);
+      this.oncekiX = h.x;
+    }
+    ilerle(t: number) {
+      const son = Math.round(t * FPS * ALT_ADIM), dt = 1 / (FPS * ALT_ADIM);
+      while (this.n < son) { this.adim(this.n * dt, dt); this.n++; }
+    }
+    private adim(t: number, dt: number) {
+      const h = hedef(t);
+      this.px.hedef = h.x; this.py.hedef = h.y; this.ol.hedef = h.s; this.yaw.hedef = h.yaw; this.egim.hedef = h.egim;
+      const x = this.px.adim(dt);
+      this.py.adim(dt); this.ol.adim(dt); this.yaw.adim(dt); this.egim.adim(dt);
+      const vx = (x - this.oncekiX) / dt, ax = (vx - this.oncekiVx) / dt;
+      this.oncekiX = x; this.oncekiVx = vx;
+      const omega = 4.2, sonum = 0.7;
+      const ivme = -omega * omega * Math.sin(this.teta) - sonum * this.tetaH
+        - (sinirla(ax, -4000, 4000) / (SARKAC_Y * this.ol.d + 1)) * 0.06 + Math.sin(t / 1.4) * 0.9 * h.ruzgar;
+      this.tetaH += ivme * dt;
+      this.teta += this.tetaH * dt;
+      const o = EKRANLAR[this.olay];
+      if (o && t >= o.t) {
+        // dönüşlü değişim: cihaz varış açısına yarım turdan yakınken (arka yüz kamerada) değişir
+        const hazir = !o.donus || (t > o.t + 0.05 && Math.abs(this.yaw.d - (h.yawSon ?? h.yaw)) < Math.PI) || t > o.t + 0.9;
+        if (hazir) { this.ekranId = o.id; this.ekranBas = t; this.olay++; }
+      }
+    }
+  }
+
+  // ---------- 2B sahneler
+  type Ctx = CanvasRenderingContext2D;
+  function yazi(c: Ctx, font: string, renk_: string, aralik = 0) {
+    c.font = font; c.fillStyle = renk_; c.letterSpacing = `${aralik}px`; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  }
+  /** harfler aşağıdan yaylanarak gelir (kerning korunur: konum = önek genişliği - harf genişliği) */
+  function harfHarf(c: Ctx, metin: string, x: number, y: number, t: number, bas: number, aralik: number, boy: number) {
+    const harfler = [...metin];
+    for (let i = 0; i < harfler.length; i++) {
+      const p = ara(t, bas + i * aralik, bas + i * aralik + 0.62);
+      if (p <= 0) continue;
+      const hx = x + c.measureText(harfler.slice(0, i + 1).join('')).width - c.measureText(harfler[i]).width;
+      c.globalAlpha = Math.min(1, p * 4);
+      c.fillText(harfler[i], hx, y + (1 - ZIP(p)) * boy);
+    }
+    c.globalAlpha = 1;
+  }
+  function belirt(c: Ctx, metin: string, x: number, y: number, t: number, bas: number, kay = 40, sure = 0.6) {
+    const p = ara(t, bas, bas + sure);
+    if (p <= 0) return;
+    c.globalAlpha = Math.min(1, p * 2.5);
+    c.fillText(metin, x, y + (1 - YAY(p)) * kay);
+    c.globalAlpha = 1;
+  }
+
+  // yükselen pikseller (sitenin girişindeki gibi): tohumlu, t'ye bağlı
+  const PIKSEL_RENK = [R.mandalina, R.ahududu, R.kagit, R.domates, R.seftali];
+  const rnd = tohum(1504);
+  const PIKSELLER = Array.from({ length: 26 }, (_, i) => ({
+    x: rnd(), faz: rnd(), hiz: 0.035 + rnd() * 0.06, boy: 14 + rnd() * 24, don: (rnd() - 0.5) * 1.6, renk: PIKSEL_RENK[i % PIKSEL_RENK.length],
+  }));
+  function pikseller(c: Ctx, t: number, gorunur: number) {
+    if (gorunur <= 0) return;
+    c.save();
+    c.globalAlpha = gorunur;
+    for (const p of PIKSELLER) {
+      const y = ((p.faz + p.hiz * t) % 1.2) - 0.1;
+      c.save();
+      c.translate((0.5 + p.x * 0.48) * W, H * (1.05 - y));
+      c.rotate(t * p.don);
+      c.fillStyle = p.renk;
+      c.fillRect(-p.boy / 2, -p.boy / 2, p.boy, p.boy);
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function s1(c: Ctx, t: number) {
+    c.fillStyle = R.gunes; c.fillRect(0, 0, W, H);
+    pikseller(c, t, ara(t, 0.1, 0.8));
+    const cik = -150 * YAY(ara(t, 3.8, 4.5));
+    yazi(c, `700 380px ${FRED}`, R.murekkep, -12);
+    harfHarf(c, 'Kıpır', 136, 585 + cik, t, 0.35, 0.07, 110);
+    yazi(c, `500 50px ${BRIC}`, R.murekkep2, -0.5);
+    belirt(c, 'Cebine sığan renkli ekran.', 150, 785 + cik, t, 1.05);
+  }
+
+  function s2(c: Ctx, t: number) {
+    c.fillStyle = R.krem; c.fillRect(0, 0, W, H);
+    const cik = -180 * YAY(ara(t, 9.85, 10.4));
+    c.save(); c.translate(cik, 0);
+    yazi(c, `650 82px ${FRED}`, R.murekkep, -2.5);
+    belirt(c, 'Telefon kapalıyken', 140, 262, t, 4.15, 50);
+    belirt(c, 'de yaşar.', 140, 352, t, 4.25, 50);
+
+    // sayaç + ad + açıklama: ekran değişince ad yukarı kayar, yenisi alttan gelir
+    let i = 0;
+    TUR_LISTE.forEach(([, bas], k) => { if (t >= bas) i = k; });
+    const [id, bas] = TUR_LISTE[i];
+    const p = i === 0 ? 1 : YAY(ara(t, bas, bas + 0.5));
+    const giris = YAY(ara(t, 4.35, 5.0));
+    c.globalAlpha = giris;
+    yazi(c, `600 36px ${FRED}`, R.ahududu, 1);
+    c.fillText(`${i + 1} / ${TUR_LISTE.length}`, 144, 540 + (1 - giris) * 40);
+    c.globalAlpha = 1;
+    const kayan = (metin: (id: string) => string, font: string, renk_: string, aralik: number, y: number, ust: number, alt: number) => {
+      c.save();
+      c.beginPath(); c.rect(100, ust, 1000, alt - ust); c.clip();
+      yazi(c, font, renk_, aralik);
+      const yol = alt - ust;
+      if (i > 0 && p < 1) c.fillText(metin(TUR_LISTE[i - 1][0]), 140, y - yol * p);
+      c.fillText(metin(id), 140, y + yol * (i === 0 ? 1 - giris : 1 - p));
+      c.restore();
+    };
+    kayan((k) => ADLAR[k]?.ad || k, `700 128px ${FRED}`, R.murekkep, -4, 680, 560, 722);
+    kayan((k) => ADLAR[k]?.alt || '', `500 42px ${BRIC}`, R.murekkep2, -0.5, 768, 724, 790);
+    c.restore();
+  }
+
+  function kart(c: Ctx, t: number, k: number) {
+    const K = KARTLAR[k], t0 = KART_T[k], sonraki = KART_T[k + 1];
+    c.fillStyle = K.zemin; c.fillRect(0, 0, W, H);
+    const cik = sonraki ? -200 * YAY(ara(t, sonraki, sonraki + 0.5)) : -160 * YAY(ara(t, 15.85, 16.45));
+    c.save(); c.translate(cik, 0);
+    // dört mod: küçük kareler, geçerli olan dolu
+    for (let j = 0; j < 4; j++) {
+      const x = 146 + j * 36;
+      c.fillStyle = K.yazi; c.strokeStyle = K.yazi; c.lineWidth = 3;
+      if (j === k) c.fillRect(x, 300, 22, 22); else { c.globalAlpha = 0.55; c.strokeRect(x + 1.5, 301.5, 19, 19); c.globalAlpha = 1; }
+    }
+    yazi(c, `500 32px ${PIX}`, K.yazi, 1);
+    c.fillText('modlar', 146 + 4 * 36 + 10, 321);
+    const g = YAY(ara(t, t0 + 0.04, t0 + 0.7));
+    yazi(c, `700 340px ${FRED}`, K.yazi, -10);
+    c.fillText(K.kelime, 134 + (1 - g) * 280, 640);
+    const g2 = YAY(ara(t, t0 + 0.14, t0 + 0.8));
+    yazi(c, `600 52px ${BRIC}`, K.altYazi, -0.5);
+    c.globalAlpha = g2;
+    c.fillText(K.alt, 146 + (1 - g2) * 220, 750);
+    c.restore();
+  }
+
+  function s4(c: Ctx, t: number) {
+    c.fillStyle = R.gunes; c.fillRect(0, 0, W, H);
+    pikseller(c, t, ara(t, 16.3, 17.2));
+    yazi(c, `700 380px ${FRED}`, R.murekkep, -12);
+    harfHarf(c, 'Kıpır', 136, 585, t, 20.45, 0.07, 110);
+    yazi(c, `600 76px ${FRED}`, R.ahududu, -1.5);
+    belirt(c, 'Cebindeki küçük dünya', 146, 790, t, 21.0, 46, 0.7);
+  }
+
+  type Sahne = { t: number; d: number; yon: 'alt' | 'sag'; serit: string; ciz: (c: Ctx, t: number) => void };
+  const SAHNELER: Sahne[] = [
+    { t: -1, d: 0, yon: 'alt', serit: '', ciz: s1 },
+    { t: 3.8, d: 0.7, yon: 'alt', serit: R.mandalina, ciz: s2 },
+    { t: KART_T[0], d: 0.5, yon: 'sag', serit: R.ahududu, ciz: (c, t) => kart(c, t, 0) },
+    { t: KART_T[1], d: 0.5, yon: 'sag', serit: R.gunes, ciz: (c, t) => kart(c, t, 1) },
+    { t: KART_T[2], d: 0.5, yon: 'sag', serit: R.erik, ciz: (c, t) => kart(c, t, 2) },
+    { t: KART_T[3], d: 0.5, yon: 'sag', serit: R.domates, ciz: (c, t) => kart(c, t, 3) },
+    { t: 15.85, d: 0.7, yon: 'alt', serit: R.mandalina, ciz: s4 },
+  ];
+  function perde(c: Ctx, yon: 'alt' | 'sag', e: number) {
+    c.beginPath();
+    if (yon === 'alt') c.rect(0, H * (1 - e), W, H * e + 1);
+    else c.rect(W * (1 - e), 0, W * e + 1, H);
+  }
+  function sahneCiz(c: Ctx, t: number) {
+    let i = 0;
+    for (let k = 1; k < SAHNELER.length; k++) if (t >= SAHNELER[k].t) i = k;
+    const S = SAHNELER[i];
+    if (i > 0 && t < S.t + S.d) {
+      SAHNELER[i - 1].ciz(c, t);
+      // önde renkli şerit, hemen ardından yeni sahne (iki katlı perde)
+      c.save(); perde(c, S.yon, YAY(ara(t, S.t, S.t + S.d * 0.9))); c.fillStyle = S.serit; c.fill(); c.restore();
+      c.save(); perde(c, S.yon, YAY(ara(t, S.t + 0.045, S.t + S.d))); c.clip(); S.ciz(c, t); c.restore();
+    } else S.ciz(c, t);
+  }
+
+  // ---------- kurulum
+  const cikti = document.getElementById('cikti') as HTMLCanvasElement;
+  const ctx = cikti.getContext('2d')!;
+  const durumEl = document.getElementById('durum')!;
+  const durum = (m: string) => { durumEl.textContent = m; };
+
+  const gl = document.createElement('canvas');
+  const urun = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const golge = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const uctx = urun.getContext('2d')!, gctx = golge.getContext('2d')!;
+
+  let sim = new Sim();
+  let a: Anahtarlik, renderer: ReturnType<typeof rendererKur>['renderer'], scene: ReturnType<typeof rendererKur>['scene'];
+  let kamera: PerspectiveCamera, ekranMal: MeshBasicMaterial;
+  const dokular: Record<string, Texture> = {};
+  let serit: Record<string, { kare: number; sutun: number; satir: number; fps: number }> = {};
+
+  async function kur() {
+    const ornek = 'Kıpır Müzik Çalan şarkının GIF’in yaşar Düşen sarkaç İÖÜĞŞÇ çğışöü 0123456789/';
+    await Promise.all([
+      ...['650', '700', '600'].map((w) => document.fonts.load(`${w} 100px ${FRED}`, ornek)),
+      ...['500', '600'].map((w) => document.fonts.load(`${w} 40px ${BRIC}`, ornek)),
+      document.fonts.load(`500 30px ${PIX}`, ornek),
+    ]);
+    const geo = await varliklariYukle();
+    serit = await fetch(TABAN + 'medya/serit/serit.json').then((r) => r.json());
+    const gerekli = [...new Set(EKRANLAR.map((e) => e.id))];
+    const yukleyici = new TextureLoader();
+    await Promise.all(gerekli.map(async (id) => {
+      const d = await yukleyici.loadAsync(TABAN + `medya/serit/${id}.png`);
+      const b = serit[id];
+      d.colorSpace = SRGBColorSpace;
+      d.magFilter = d.minFilter = NearestFilter;
+      d.generateMipmaps = false;
+      d.repeat.set(1 / b.sutun, 1 / b.satir);
+      dokular[id] = d;
+    }));
+    ({ renderer, scene } = rendererKur(gl));
+    renderer.setPixelRatio(1);
+    renderer.setSize(W * SS, H * SS, false);
+    kamera = new PerspectiveCamera(FOV, W / H, 10, 2000);
+    kamera.position.set(0, 0, KAMERA_Z);
+    a = new Anahtarlik(geo);
+    scene.add(a.kok);
+    a.kok.traverse((o) => {
+      if (o instanceof Mesh && o.material instanceof MeshBasicMaterial && o.material.toneMapped === false) ekranMal = o.material;
+    });
+    if (!ekranMal) throw new Error('ekran malzemesi bulunamadı');
+    // her dokuyu bir kez çizip GPU'ya yükle (ilk karelerde takılma olmasın)
+    for (const id of gerekli) { ekranMal.map = dokular[id]; ekranMal.needsUpdate = true; renderer.render(scene, kamera); }
+  }
+
+  function ekraniAyarla(t: number) {
+    const d = dokular[sim.ekranId], b = serit[sim.ekranId];
+    if (ekranMal.map !== d) { ekranMal.map = d; ekranMal.needsUpdate = true; }
+    const k = Math.floor((t - sim.ekranBas) * b.fps + 1e-6) % b.kare;
+    d.offset.set((k % b.sutun) / b.sutun, 1 - (Math.floor(k / b.sutun) + 1) / b.satir);
+    const parlama = Math.max(0, 1 - (t - sim.ekranBas) * 4);
+    ekranMal.color.setScalar(1 - parlama * 0.85);
+  }
+
+  /** n. kareyi çıktı tuvaline çizer */
+  function kare(n: number) {
+    const t = n / FPS;
+    if (n * ALT_ADIM < sim.n) sim = new Sim();
+    sim.ilerle(t);
+    const s = sim.ol.d;
+    a.kok.position.set(sim.px.d, sim.py.d, 0);
+    a.kok.scale.setScalar(s);
+    a.donus.rotation.y = sim.yaw.d;
+    a.donus.rotation.x = sim.egim.d;
+    a.sarkac.rotation.z = sim.teta;
+    a.adim(t * 1000, 1 / FPS, sim.tetaH * 0.1);
+    ekraniAyarla(t);
+    renderer.render(scene, kamera);
+
+    // ürün: süper örneklenmiş 3B görüntüyü küçült, zemine yumuşak gölge düşür
+    uctx.clearRect(0, 0, W, H);
+    uctx.imageSmoothingEnabled = true; uctx.imageSmoothingQuality = 'high';
+    uctx.drawImage(gl, 0, 0, W, H);
+    gctx.globalCompositeOperation = 'source-over';
+    gctx.clearRect(0, 0, W, H);
+    gctx.drawImage(urun, 0, 0);
+    gctx.globalCompositeOperation = 'source-in';
+    gctx.fillStyle = R.erik; gctx.fillRect(0, 0, W, H);
+    gctx.globalCompositeOperation = 'source-over';
+
+    ctx.save();
+    sahneCiz(ctx, t);
+    ctx.restore();
+    ctx.save();
+    ctx.filter = `blur(${Math.round(20 * s)}px)`;
+    ctx.globalAlpha = 0.2;
+    ctx.drawImage(golge, 22 * s, 32 * s);
+    ctx.restore();
+    ctx.drawImage(urun, 0, 0);
+    durum(`kare ${n} / ${TOPLAM}  t=${t.toFixed(2)} sn  ss=${SS}`);
+  }
+
+  // toBlob bu tarayıcıda kare başına ~1 sn bekliyor (boşta görev sırası); toDataURL ~20 ms. Alıcı base64'ü çözer.
+  const tuvalPng = () => cikti.toDataURL('image/png');
+
+  const hazir = kur().catch((e) => { durum('HATA: ' + e.message); throw e; });
+
+  /** [bas, son) karelerini çizip alıcıya gönderir. text/plain = "basit istek": her karede CORS ön sorgusu olmaz.
+   *  Bir kare gönderilirken sıradaki çizilir (en çok bir istek yolda). */
+  async function cek(bas = 0, son = TOPLAM, adres = 'http://127.0.0.1:8765') {
+    await hazir;
+    const t0 = performance.now();
+    const gonder = async (n: number, png: string) => {
+      for (let deneme = 1; ; deneme++) {
+        try {
+          const y = await fetch(`${adres}/kare/${n}`, { method: 'POST', body: png, headers: { 'Content-Type': 'text/plain' } });
+          if (!y.ok) throw new Error(`kare ${n}: HTTP ${y.status}`);
+          return;
+        } catch (e) {
+          // yerel alıcıda ara sıra bağlantı düşüyor: birkaç kez yeniden dene
+          if (deneme >= 4) throw e;
+          await new Promise((r) => setTimeout(r, 150 * deneme));
+        }
+      }
+    };
+    let yolda: Promise<void> | null = null;
+    for (let n = bas; n < Math.min(son, TOPLAM); n++) {
+      kare(n);
+      const png = tuvalPng();
+      if (yolda) await yolda;
+      yolda = gonder(n, png);
+    }
+    if (yolda) await yolda;
+    return { kare: Math.min(son, TOPLAM) - bas, ms: Math.round(performance.now() - t0) };
+  }
+  async function bitir(adres = 'http://127.0.0.1:8765') {
+    const y = await fetch(`${adres}/bitti?toplam=${TOPLAM}`, { method: 'POST' });
+    return y.json();
+  }
+
+  Object.assign(window, { cek, bitir, kare: async (n: number) => { await hazir; kare(n); }, TOPLAM, FPS, hazir });
+
+  hazir.then(() => {
+    durum(`hazır: ${TOPLAM} kare, ss=${SS}`);
+    const tek = prm.get('kare');
+    if (tek !== null) kare(sinirla(Number(tek) || 0, 0, TOPLAM - 1));
+    else if (OYNAT) {
+      const bas = performance.now();
+      const dongu = () => {
+        requestAnimationFrame(dongu);
+        kare(Math.floor(((performance.now() - bas) / 1000) * FPS) % TOPLAM);
+      };
+      requestAnimationFrame(dongu);
+    } else kare(0);
+  });
+</script>

@@ -1,0 +1,57 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+---
+<Taban baslik="İçerik bildir ya da kaldırt" aciklama="Uygunsuz, yasa dışı ya da telif hakkını ihlal eden içeriği bildir; kaldırma kararlarına itiraz et.">
+<main class="sayfa">
+<div class="kap metin">
+<h1>İçerik bildir ya da kaldırt</h1>
+<p class="giris">Uygunsuz, yasa dışı ya da hakkını çiğneyen bir şey gördüysen buradan bildir. Bildirilen içerik biz bakana kadar gizlenir.</p>
+
+<div class="kutu uyari"><b>Çocuk istismarı içeriği gördüysen:</b> indirme, ekran görüntüsü alma, kimseye gönderme.
+Bize yaz ve <a href="https://www.ihbarweb.org.tr">ihbarweb.org.tr</a> ya da <b>166</b> üzerinden ihbar et.</div>
+
+<h2>Nasıl bildirilir?</h2>
+<p>Her içeriğin sayfasındaki “Bildir” bağlantısını kullan ya da <Ayar alan="eposta" /> adresine şunları yaz:</p>
+<ol>
+<li>İçeriğin adresi (ör. <code>/k/...</code>)</li>
+<li>Neden bildirdiğin: uygunsuz, kişisel veri, telif, spam, diğer</li>
+<li>Yanıt istiyorsan e-posta adresin (isim vermek zorunlu değil)</li>
+</ol>
+
+<h2 id="kisisel">Kendi fotoğrafın ya da kişisel bilgin yayındaysa</h2>
+<p>Takma ad ya da kimlik istemeden, içeriğin adresini yazman yeterli. İnceleme beklemeden kaldırırız.</p>
+
+<h2 id="telif">Telif hakkı şikâyeti</h2>
+<p>Hak sahibi ya da temsilcisiysen şunları gönder: eserin ne olduğu, sitedeki içeriğin adresi, hak sahibi olduğunu gösteren kısa açıklama, iletişim bilgin.
+5846 sayılı Fikir ve Sanat Eserleri Kanunu ek md. 4 uyarınca içerik yükleyene bildirilir ve <b>3 gün içinde</b> kaldırılır.</p>
+
+<h2 id="resmi">Resmî kararlar ve kurum talepleri</h2>
+<p>Mahkeme, savcılık ya da yetkili kurumlardan gelen içeriğin çıkarılması / erişimin engellenmesi kararları <Ayar alan="eposta" /> (KEP: <Ayar alan="kep" />) adresine iletilir ve en geç <b>4 saat</b> içinde uygulanır.</p>
+
+<h2 id="itiraz">Kaldırılan işine itiraz</h2>
+<p>İşin reddedildiyse ya da kaldırıldıysa ve hata olduğunu düşünüyorsan, işin adresini ve kısa açıklamanı <Ayar alan="eposta" /> adresine 30 gün içinde gönder.
+İtirazı baştan yeniden inceleriz ve sonucu gerekçesiyle bildiririz. Yasa dışı içerik ve resmî kararla kaldırılanlar bu yolun dışındadır.</p>
+
+<h2>Ne zaman yanıt alırsın?</h2>
+<div class="tablo">
+<table>
+<thead><tr><th>Bildirim</th><th>Gizleme</th><th>Karar</th></tr></thead>
+<tbody>
+<tr><td>Uygunsuz içerik</td><td>Anında</td><td>24 saat</td></tr>
+<tr><td>Kişisel veri / kendi fotoğrafın</td><td>Anında</td><td>24 saat</td></tr>
+<tr><td>Telif</td><td>Anında</td><td>3 gün</td></tr>
+<tr><td>Resmî karar</td><td>-</td><td>4 saat</td></tr>
+<tr><td>İtiraz</td><td>-</td><td>7 gün</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</Taban>
+
+<style>
+  .tablo { overflow-x: auto; margin: 14px 0; }
+  .tablo table { margin: 0; overflow-wrap: break-word; hyphens: auto; }
+  @media (max-width: 480px) { .metin .tablo th, .metin .tablo td { padding: 8px 7px; } }
+</style>

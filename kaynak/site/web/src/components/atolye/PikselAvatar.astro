@@ -1,0 +1,27 @@
+---
+// 8x8 piksel avatar. avatar: 64 karakter, her karakter `palet` içinde sıra ('0' boş). Renkler yalnız belirteçten.
+interface Props { avatar: string; palet: readonly string[]; boyut?: number; ad?: string; cerceve?: boolean }
+const { avatar, palet, boyut = 32, ad = '', cerceve = false } = Astro.props;
+const hucreler: { x: number; y: number; r: string }[] = [];
+for (let i = 0; i < 64; i++) {
+  const p = Number.parseInt(avatar[i] ?? '0', 10);
+  if (p > 0 && palet[p]) hucreler.push({ x: i % 8, y: Math.floor(i / 8), r: palet[p] });
+}
+---
+<span class:list={['pa', { cerceve }]} style={`--pa:${boyut}px`} role={ad ? 'img' : undefined} aria-label={ad ? `${ad}: piksel avatar` : undefined} aria-hidden={ad ? undefined : 'true'}>
+  <svg viewBox="0 0 8 8" shape-rendering="crispEdges" data-avatar-svg>
+    {hucreler.map((h) => <rect x={h.x} y={h.y} width="1" height="1" fill={`var(--${h.r})`} />)}
+  </svg>
+</span>
+
+<style>
+  .pa {
+    display: inline-grid; place-items: center; flex: none;
+    width: var(--pa); height: var(--pa);
+    background: var(--krem); border-radius: calc(var(--pa) * 0.18);
+    box-shadow: inset 0 0 0 1px var(--cizgi);
+    padding: calc(var(--pa) * 0.1);
+  }
+  .pa svg { width: 100%; height: 100%; }
+  .pa.cerceve { box-shadow: 0 0 0 calc(var(--pa) * 0.05) var(--kagit), 0 0 0 calc(var(--pa) * 0.09) var(--murekkep); }
+</style>

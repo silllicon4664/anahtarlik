@@ -1,0 +1,27 @@
+---
+import Cihaz from './Cihaz.astro';
+import { u } from '../veri/ayar';
+interface Props { oge: { id: string; ad: string; alt: string; durum: string }; renk?: string; boyut?: number }
+const { oge, renk = 'kagit', boyut = 150 } = Astro.props;
+---
+<a class="kart" href={u(`/k/${oge.id}`)} style={`--k:var(--${renk})`}>
+  <span class="sahne"><Cihaz id={oge.id} ad={oge.ad} boyut={boyut} /></span>
+  <span class="yazi">
+    <b>{oge.ad}</b>
+    <span>{oge.alt}</span>
+    {oge.durum !== 'yayinda' && <em>yakında</em>}
+  </span>
+</a>
+
+<style>
+  .kart { display: flex; flex-direction: column; text-decoration: none; color: var(--murekkep); border-radius: var(--r2); background: var(--k); overflow: hidden; transition: transform 0.45s var(--zip); }
+  .kart:hover { transform: translateY(-4px) rotate(-0.6deg); }
+  .sahne { display: grid; place-items: center; padding: 38px 16px 20px; }
+  .kart :global(.cihaz) { transition: transform 0.6s var(--zip); }
+  .kart:hover :global(.cihaz) { transform: rotate(5deg) translateY(-4px); }
+  .yazi { padding: 0 20px 20px; display: grid; gap: 2px; }
+  b { font: 600 22px/1.1 var(--baslik); }
+  .yazi > span { font-size: var(--kucuk); color: var(--murekkep-2); }
+  em { font-style: normal; font: 500 14px var(--piksel); color: var(--murekkep); margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { .kart:hover, .kart:hover :global(.cihaz) { transform: none; } }
+</style>

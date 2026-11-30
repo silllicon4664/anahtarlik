@@ -1,0 +1,104 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import Cihaz from '../../components/Cihaz.astro';
+import OgeKart from '../../components/OgeKart.astro';
+import veri from '../../veri/ogeler.json';
+import { u } from '../../veri/ayar';
+
+export function getStaticPaths() {
+  return veri.ogeler.map((o, sira) => ({ params: { id: o.id }, props: { o, sira } }));
+}
+
+type Oge = (typeof veri.ogeler)[number];
+const { o, sira } = Astro.props as { o: Oge; sira: number };
+
+const hazir = o.durum === 'yayinda';
+const turAd = o.tur === 'saat' ? 'saat' : 'canlı ekran';
+const kontrol = o.kontrol ? o.kontrol.toLocaleLowerCase('tr') : '';
+const ozet = hazir
+  ? `Bu bir ${turAd}${kontrol ? `, ${kontrol}` : ''} ve uygulamada hazır.`
+  : `Bu bir ${turAd}${kontrol ? `, ${kontrol}` : ''}. Şimdilik kartta deneniyor, yakında uygulamada.`;
+
+const zeminler = ['seftali', 'gunes'];
+const zemin = zeminler[sira % zeminler.length];
+const benzerler = veri.ogeler.filter((b) => b.tur === o.tur && b.id !== o.id).slice(0, 4);
+---
+<Taban baslik={o.ad} aciklama={o.aciklama} zemin={zemin}>
+<main class="oge">
+  <div class="kap">
+    <nav class="iz" aria-label="Konum">
+      <a href={u('/kesfet')}>Keşfet</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{o.ad}</span>
+    </nav>
+
+    <div class="duzen">
+      <div class="sahne-yer" data-sahne-oge data-ekran={o.id}><Cihaz id={o.id} ad={o.ad} boyut={300} tembel={false} /></div>
+
+      <div class="bilgi">
+        <h1>{o.ad}</h1>
+        <p class="alt">{o.alt}</p>
+        <p class="aciklama">{o.aciklama}</p>
+        <p class="ozet">{ozet}</p>
+        {hazir ? (
+          <p class="kutu">Kıpır'ına göndermek için: uygulamada <b>Oyunlar → {o.ad} → Kıpır'a gönder</b>.</p>
+        ) : (
+          <p class="kutu">Kartta denenmesi bitince uygulamanın kataloğuna eklenecek.</p>
+        )}
+        <p class="bildir">Bu sayfada uygunsuz bir şey mi gördün? <a href={u('/bildir')}>Bildir</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  {benzerler.length > 0 && (
+    <section class="benzer" aria-labelledby="benzerleri">
+      <div class="kap">
+        <h2 id="benzerleri">Benzerleri</h2>
+        <ul class="izgara">
+          {benzerler.map((b, i) => <li><OgeKart oge={b} renk={i % 2 ? 'krem' : 'kagit'} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</main>
+</Taban>
+
+<style>
+  .oge { padding-top: clamp(12px, 3vw, 32px); }
+  .iz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 550 17px/1.3 var(--baslik); }
+  .iz a { padding: 6px 0; }
+  .iz [aria-current] { color: var(--murekkep-2); }
+
+  .duzen {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 88px);
+    align-items: center; padding: clamp(32px, 5vw, 64px) 0 clamp(56px, 8vw, 112px);
+  }
+  .sahne-yer { display: grid; place-items: center; padding-top: 48px; isolation: isolate; min-height: 420px; }
+  h1 { font-size: var(--b1); line-height: 0.92; margin-bottom: 12px; }
+  .alt { font: 500 var(--b3)/1.2 var(--baslik); margin-bottom: 20px; }
+  .aciklama { font-size: 20px; max-width: 46ch; }
+  .ozet { max-width: 46ch; }
+  .kutu { max-width: 46ch; }
+  .bildir { margin: 0; }
+
+  .benzer { padding: 0 0 clamp(64px, 9vw, 112px); }
+  .benzer h2 { margin-bottom: 28px; }
+  .izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  .izgara > li { display: grid; }
+  .izgara :global(.kart) { isolation: isolate; }
+
+  @media (max-width: 760px) {
+    .duzen { grid-template-columns: 1fr; padding-top: 16px; }
+    .sahne-yer { min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .izgara :global(.cihaz) { --boy: 112px !important; }
+    .izgara :global(.sahne) { padding: 30px 8px 16px; }
+    .izgara :global(.yazi) { padding: 0 14px 16px; }
+  }
+</style>
+
+<script>
+  import '../../scripts/oge3b';
+</script>

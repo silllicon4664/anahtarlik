@@ -1,0 +1,216 @@
+---
+// /rank/: rank sistemi. Bütün sayılar site/sunucu/src/rank.ts'den (sunucu XP'yi aynı dosyayla hesaplar).
+import Taban from '../layouts/Taban.astro';
+import Duyuru from '../components/atolye/Duyuru.astro';
+import PikselAvatar from '../components/atolye/PikselAvatar.astro';
+import RankRozet from '../components/atolye/RankRozet.astro';
+import { u } from '../veri/ayar';
+import { uretAvatar } from '../veri/atolye';
+import {
+  XP_KURALLARI, SEVIYELER, ROZETLER, KOZMETIKLER, SINIRLAR, XP_ICIN_HESAP_YASI_SAAT, VITRIN_ROZET, KOZMETIK_TUR_AD,
+} from '../veri/atolye-rank';
+
+const enYuksek = SEVIYELER[SEVIYELER.length - 1].esik;
+// Merdiven: basamak yüksekliği eşiğin karekökü (ilk basamaklar da görünsün)
+const yukseklik = (esik: number) => 10 + 90 * Math.sqrt(esik / enYuksek);
+const SEV_RENK = ['gunes', 'gunes', 'mandalina', 'mandalina', 'domates', 'domates', 'ahududu', 'ahududu', 'erik', 'erik'];
+const acilanlar = (no: number) => KOZMETIKLER.filter((k) => k.seviye === no && !k.rozet);
+const rozetAcilanlar = (id: string) => KOZMETIKLER.filter((k) => k.rozet === id);
+const kozmetikTurleri = ['cerceve', 'kostum', 'serit', 'unvan'] as const;
+const TUR_EK: Record<string, string> = { serit: 'şeridi', cerceve: 'çerçevesi', kostum: '(kostüm)', unvan: '(unvan)' };
+---
+<Taban baslik="Rank sistemi" aciklama="Kıpır Atölye'sinde XP nasıl kazanılır, seviyeler, rozetler, profil süsleri ve hileye karşı kurallar. Para ve ödül yok.">
+<Duyuru kisa />
+<main class="rank">
+  <section class="bas">
+    <div class="kap bas-ic">
+      <div>
+        <h1>Rank</h1>
+        <p class="giris">Atölyede yaptıkların XP getirir, XP seviyeni büyütür. Karşılığı para ya da ödül değil: rozet, unvan, profil çerçevesi ve Pıtır'a kostüm.</p>
+      </div>
+      <ol class="merdiven" aria-label="On seviye ve XP eşikleri">
+        {SEVIYELER.map((s, i) => (
+          <li style={`--y:${yukseklik(s.esik)}%;--r:var(--${SEV_RENK[i]});--i:${i}`}>
+            <span class="basamak" aria-hidden="true"></span>
+            <span class="sev-no">{s.no}</span>
+            <span class="gizli">{s.ad}, {s.esik} XP</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="kap bolum" aria-labelledby="xp-kaynak">
+    <h2 id="xp-kaynak">XP nereden gelir</h2>
+    <div class="tablo-kap">
+      <table class="xp-tablo">
+        <thead><tr><th scope="col">Ne yaptın</th><th scope="col">XP</th><th scope="col">Günde en çok</th><th scope="col">Nasıl sayılır</th></tr></thead>
+        <tbody>
+          {XP_KURALLARI.map((k) => (
+            <tr class:list={{ eksi: k.miktar < 0 }}>
+              <th scope="row">{k.ad}</th>
+              <td class="sayi">{k.miktar > 0 ? `+${k.miktar}` : k.miktar}</td>
+              <td class="sayi">{k.gunlukTavan === null ? 'sınır yok' : `${k.gunlukTavan} XP`}</td>
+              <td>{k.aciklama}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="not">Oylar ve gönderimler, veren hesap en az {XP_ICIN_HESAP_YASI_SAAT} saatlik ve doğrulanmış olduğunda XP getirir. Kendi işine oy verilemez.</p>
+  </section>
+
+  <section class="seviyeler" aria-labelledby="sev-baslik">
+    <div class="kap">
+      <h2 id="sev-baslik">On seviye</h2>
+      <ol class="sev-liste">
+        {SEVIYELER.map((s) => (
+          <li>
+            <RankRozet seviye={s.no} />
+            <div class="sev-yazi">
+              <b>{s.ad}</b>
+              <span>{s.soz}</span>
+            </div>
+            <span class="esik">{s.esik} XP</span>
+            <span class="acilan">{acilanlar(s.no).map((k) => `${k.ad} ${TUR_EK[k.tur]}`).join(', ') || 'Yeni süs açılmaz'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="kap bolum" aria-labelledby="rozet-baslik">
+    <h2 id="rozet-baslik">Rozetler</h2>
+    <p class="aciklama">Rozet işle kazanılır, satın alınmaz. Profilinde en çok {VITRIN_ROZET} tanesini seçip gösterirsin.</p>
+    <ul class="rozet-izgara">
+      {ROZETLER.map((r) => {
+        const a = uretAvatar(`rozet:${r.id}`);
+        const ek = rozetAcilanlar(r.id);
+        return (
+          <li class="rozet">
+            <PikselAvatar avatar={a.avatar} palet={a.palet} boyut={56} />
+            <div>
+              <b>{r.ad}</b>
+              <span>{r.kosul}</span>
+              {ek.length > 0 && <span class="ek">Açar: {ek.map((k) => k.ad).join(', ')}</span>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="kozmetik" aria-labelledby="koz-baslik">
+    <div class="kap">
+      <h2 id="koz-baslik">Profil süsleri</h2>
+      <p class="aciklama">Yalnız görünüş. Hiçbiri işini daha üste çıkarmaz, oy ya da görünürlük kazandırmaz. <a href={u('/u/kipir#duzenle-baslik')}>Profil düzenleyicide dene</a>.</p>
+      <div class="koz-izgara">
+        {kozmetikTurleri.map((t) => (
+          <div class="koz-grup">
+            <h3>{KOZMETIK_TUR_AD[t]}</h3>
+            <ul>
+              {KOZMETIKLER.filter((k) => k.tur === t).map((k) => (
+                <li>
+                  {t === 'serit' && <i class="renk" style={`--r:var(--${k.renk})`} aria-hidden="true"></i>}
+                  <span>{k.ad}</span>
+                  <span class="kosul">{k.rozet ? `${ROZETLER.find((r) => r.id === k.rozet)?.ad} rozeti` : `Seviye ${k.seviye}`}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="kap bolum hile" aria-labelledby="hile-baslik">
+    <h2 id="hile-baslik">Hileye karşı</h2>
+    <ul class="kurallar">
+      <li><b>Kendi işine oy yok.</b> Bir hesap bir işe bir kez oy verir; geri alıp yeniden vermek ikinci kez saymaz.</li>
+      <li><b>Yeni hesaplar XP saydırmaz.</b> {XP_ICIN_HESAP_YASI_SAAT} saatten genç ya da doğrulanmamış hesapların oyu görünür ama XP getirmez.</li>
+      <li><b>Günlük tavanlar.</b> Her XP kaynağının günlük sınırı var. Bir hesap günde en çok {SINIRLAR.gunlukOy} oy, {SINIRLAR.gunlukYukleme} yükleme, {SINIRLAR.gunlukYorum} yorum, {SINIRLAR.gunlukBildirim} bildirim yapabilir.</li>
+      <li><b>Ani oy yağmuru incelenir.</b> Bir işe bir saatte {SINIRLAR.oyPatlamasiSaatlik} oydan fazlası çoğunlukla yeni hesaplardan gelirse oylar sayılmadan önce bir insan bakar.</li>
+      <li><b>Kurala aykırı iş XP'sini geri verir.</b> Kaldırılan işin getirdiği XP silinir, üstüne ceza düşer.</li>
+      <li><b>Boş bildirim bedava değil.</b> {SINIRLAR.bosBildirimEsigi} bildirimin boş çıkarsa bildirme hakkın 30 gün kapanır.</li>
+      <li><b>Para yok, ödül yok.</b> XP satılmaz, devredilmez, paraya ya da eşyaya dönüşmez. Rank moderasyon yetkisi vermez.</li>
+      <li><b>Resmî hesap yarışmaz.</b> Kıpır ekibi rank dışında; XP toplamaz, sıralamaya girmez.</li>
+    </ul>
+    <div class="sira son">
+      <a class="dugme" href={u('/atolye')}>Atölye'ye git</a>
+      <a class="dugme acik" href={u('/atolye/yukle')}>İlk işini hazırla</a>
+    </div>
+  </section>
+</main>
+</Taban>
+
+<style>
+  .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bas { background: var(--mandalina); padding: clamp(32px, 5vw, 64px) 0 0; overflow: hidden; }
+  .bas-ic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+  .bas-ic > div { padding-bottom: clamp(32px, 5vw, 64px); }
+  h1 { font-size: clamp(64px, 9vw, 140px); line-height: 0.82; letter-spacing: -0.05em; margin-bottom: 18px; }
+  .giris { color: var(--murekkep); margin: 0; max-width: 40ch; font-size: 20px; }
+  .merdiven { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; align-items: end; height: clamp(200px, 28vw, 340px); }
+  .merdiven li { position: relative; height: var(--y); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
+  .basamak { position: absolute; inset: 0; background: var(--r); border-radius: 8px 8px 0 0; box-shadow: inset 0 3px 0 color-mix(in srgb, var(--kagit) 30%, transparent); transform-origin: bottom; animation: yuksel 0.9s var(--yay) both; }
+  .merdiven li .basamak { animation-delay: calc(var(--i, 0) * 60ms); }
+  .sev-no { position: relative; margin-top: 8px; font: 600 clamp(13px, 1.4vw, 18px)/1 var(--piksel); color: var(--kagit); }
+  .merdiven li:nth-child(-n + 2) .sev-no { color: var(--murekkep); }
+  @keyframes yuksel { from { transform: scaleY(0.2); } }
+
+  .bolum { padding-top: clamp(48px, 7vw, 88px); padding-bottom: clamp(16px, 3vw, 24px); }
+  h2 { margin-bottom: 18px; }
+  .aciklama { max-width: 60ch; margin-bottom: 24px; }
+  .tablo-kap { overflow-x: auto; border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--cizgi); background: var(--kagit); }
+  .xp-tablo { width: 100%; border-collapse: collapse; font-size: var(--kucuk); min-width: 640px; }
+  .xp-tablo th, .xp-tablo td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--cizgi); }
+  .xp-tablo tbody tr:last-child > * { border-bottom: 0; }
+  .xp-tablo thead th { font: 600 16px/1.2 var(--baslik); background: var(--seftali); }
+  .xp-tablo tbody th { font: 600 17px/1.3 var(--baslik); white-space: nowrap; }
+  .sayi { font: 500 16px/1.4 var(--piksel); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eksi .sayi:first-of-type { color: var(--domates); }
+  .not { margin: 14px 0 0; font-size: 15px; color: var(--murekkep-2); max-width: 70ch; }
+
+  .seviyeler { background: var(--seftali); padding: clamp(48px, 7vw, 88px) 0; margin-top: clamp(40px, 6vw, 72px); }
+  .sev-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .sev-liste li { display: grid; grid-template-columns: 56px minmax(0, 1.2fr) 90px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--cizgi); }
+  .sev-liste :global(.kutu-r) { min-width: 40px; height: 40px; font-size: 18px; border-radius: 9px; }
+  .sev-yazi { display: grid; gap: 2px; }
+  .sev-yazi b { font: 600 22px/1.15 var(--baslik); }
+  .sev-yazi span { font-size: 15px; color: var(--murekkep-2); }
+  .esik { font: 500 16px/1 var(--piksel); text-align: right; font-variant-numeric: tabular-nums; }
+  .acilan { font-size: 15px; }
+
+  .rozet-izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+  .rozet { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--r3); background: var(--kagit); box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .rozet div { display: grid; gap: 3px; }
+  .rozet b { font: 600 19px/1.15 var(--baslik); }
+  .rozet span { font-size: 15px; line-height: 1.4; color: var(--murekkep-2); }
+  .rozet .ek { color: var(--ahududu); }
+
+  .kozmetik { background: var(--krem); padding: clamp(48px, 7vw, 88px) 0 clamp(16px, 3vw, 24px); }
+  .koz-izgara { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .koz-grup h3 { font-size: 22px; margin-bottom: 10px; }
+  .koz-grup ul { list-style: none; margin: 0; padding: 0; }
+  .koz-grup li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); font-size: 15px; }
+  .kosul { margin-left: auto; font: 500 13px/1.3 var(--piksel); color: var(--murekkep-2); text-align: right; }
+  .renk { width: 18px; height: 18px; border-radius: 5px; background: var(--r); box-shadow: inset 0 0 0 1px var(--cizgi); flex: none; }
+
+  .hile { padding-bottom: clamp(64px, 9vw, 112px); }
+  .kurallar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+  .kurallar li { padding: 14px 0; border-bottom: 1px solid var(--cizgi); font-size: var(--kucuk); line-height: 1.5; }
+  .kurallar b { font-family: var(--baslik); font-weight: 600; }
+  .son { margin-top: 36px; }
+
+  @media (max-width: 960px) { .koz-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .bas-ic { grid-template-columns: minmax(0, 1fr); }
+    .bas-ic > div { padding-bottom: 0; }
+    .merdiven { height: 180px; }
+    .sev-liste li { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .acilan { grid-column: 2 / -1; margin-top: -8px; color: var(--murekkep-2); }
+    .kurallar { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) { .koz-izgara { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .basamak { animation: none; } }
+</style>

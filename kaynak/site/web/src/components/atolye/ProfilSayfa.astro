@@ -1,0 +1,255 @@
+---
+// Profil: şerit, piksel avatar, unvan, rank (+ XP), seçili rozetler, vitrin (3 iş), koleksiyonlar, bütün işler.
+// Resmî hesap (Kıpır ekibi) rank dışıdır: XP toplamaz, rozet takmaz. Topluluk profilleri (/u/?ad=) sunucudan dolar.
+import PikselAvatar from './PikselAvatar.astro';
+import RankRozet from './RankRozet.astro';
+import XpCubuk from './XpCubuk.astro';
+import IsKart from './IsKart.astro';
+import BosEkran from './BosEkran.astro';
+import Cihaz from '../Cihaz.astro';
+import { u } from '../../veri/ayar';
+import { SIRALI_ISLER, turAdi, type Yazar, type AtolyeIs } from '../../veri/atolye';
+
+interface Props { yazar: Yazar; vitrin?: string[]; dinamik?: boolean }
+const { yazar, vitrin = [], dinamik = false } = Astro.props;
+const isler: AtolyeIs[] = dinamik ? [] : SIRALI_ISLER.filter((i) => i.yazar === yazar.ad);
+const vitrinIsler = vitrin.map((id) => isler.find((i) => i.id === id)).filter((x): x is AtolyeIs => !!x);
+// Resmî hesabın "koleksiyonları" uydurma değil: işlerin gerçek durumuna göre iki küme
+const koleksiyonlar = yazar.resmi
+  ? [
+      { ad: 'Uygulamada hazır', isler: isler.filter((i) => i.durum === 'yayinda') },
+      { ad: 'Kartta deneniyor', isler: isler.filter((i) => i.durum !== 'yayinda') },
+    ].filter((k) => k.isler.length)
+  : [];
+---
+<main class="profil" data-profil data-profil-ad={yazar.ad} data-dinamik={dinamik ? '1' : undefined}>
+  {dinamik && (
+    <div class="kap kapali" data-kapali-not>
+      <BosEkran ekran={'profil\nbekleniyor'} zemin="gunes">
+        <h3>Topluluk profilleri burada açılacak.</h3>
+        <p>Hesaplar giriş açılınca kurulacak. Şimdilik tek profil var: Kıpır ekibi.</p>
+        <div class="sira"><a class="dugme" href={u('/u/kipir')}>Kıpır ekibinin profili</a><a class="dugme acik" href={u('/atolye')}>Atölye</a></div>
+      </BosEkran>
+    </div>
+  )}
+
+  <div data-profil-govde hidden={dinamik}>
+    <div class="serit" style={`--serit:var(--${yazar.serit})`} data-alan="serit"></div>
+    <section class="kap kimlik" aria-labelledby="profil-adi">
+      <span class="avatar" data-alan="avatar"><PikselAvatar avatar={yazar.avatar} palet={yazar.palet} boyut={136} ad={yazar.gorunen} /></span>
+      <div class="kimlik-yazi">
+        <h1 id="profil-adi" data-alan="gorunen">{yazar.gorunen}</h1>
+        <p class="ad-satir"><span data-alan="ad">@{yazar.ad}</span><span class="unvan" data-alan="unvan">{yazar.unvan}</span></p>
+      </div>
+      <div class="kimlik-eylem">
+        <span data-alan="rank"><RankRozet resmi={yazar.resmi} seviye={yazar.resmi ? null : 1} uzun /></span>
+        <button type="button" class="dugme acik abone" data-profil-abone>Abone ol</button>
+      </div>
+      <p class="durum-satiri" role="status" data-durum-satiri hidden></p>
+    </section>
+
+    <section class="kap ust-bilgi">
+      <p class="tanitim" data-alan="tanitim">{yazar.tanitim}</p>
+      <div class="rank-kutu" data-rank-kutu>
+        {yazar.resmi ? (
+          <Fragment>
+            <h2 class="kucuk-baslik">Rank</h2>
+            <p>Resmî hesap rank dışında: XP toplamaz, rozet takmaz, sıralamaya girmez. <a href={u('/rank')}>Rank sistemi</a> topluluk üyeleri için.</p>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <XpCubuk xp={0} kimlik="profil-xp" />
+            <div class="rozetler" data-alan="rozetler"></div>
+          </Fragment>
+        )}
+      </div>
+    </section>
+
+    {vitrinIsler.length > 0 && (
+      <section class="vitrin" aria-labelledby="vitrin-baslik">
+        <div class="kap">
+          <h2 id="vitrin-baslik">Vitrin</h2>
+          <ul class="vitrin-liste">
+            {vitrinIsler.map((is, n) => (
+              <li class:list={['vitrin-is', { buyuk: n === 0 }]}>
+                <a href={u(`/atolye/${is.id}`)}>
+                  <span class="v-sahne"><Cihaz id={is.id} ad={is.baslik} boyut={n === 0 ? 240 : 150} /></span>
+                  <span class="v-yazi"><b>{is.baslik}</b><span>{turAdi(is.tur)}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {koleksiyonlar.length > 0 && (
+      <section class="kap koleksiyonlar" aria-labelledby="kol-baslik">
+        <h2 id="kol-baslik">Koleksiyonlar</h2>
+        <ul class="kol-liste">
+          {koleksiyonlar.map((k) => (
+            <li class="kol">
+              <span class="kol-resim" aria-hidden="true">
+                {k.isler.slice(0, 3).map((i) => <img src={u(i.onizleme)} alt="" width="64" height="64" loading="lazy" decoding="async" />)}
+              </span>
+              <span class="kol-yazi">
+                <b>{k.ad}</b>
+                <span>{k.isler.length} iş</span>
+                <span class="kol-isler">{k.isler.map((i, n) => <Fragment>{n > 0 && ', '}<a href={u(`/atolye/${i.id}`)}>{i.baslik}</a></Fragment>)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="kap isler" id="isler" aria-labelledby="isler-baslik">
+      <h2 id="isler-baslik">İşleri <span class="sayi" data-alan="is-sayisi">{isler.length}</span></h2>
+      <ul class="izgara" data-profil-isler>
+        {isler.map((is) => <li class="is-li"><IsKart is={is} yazar={yazar} /></li>)}
+      </ul>
+      {isler.length === 0 && !dinamik && <p>Henüz yayında işi yok.</p>}
+    </section>
+  </div>
+</main>
+
+<style>
+  .profil { padding-bottom: clamp(48px, 7vw, 80px); }
+  .kapali { padding-top: clamp(24px, 4vw, 48px); }
+  .serit { height: clamp(120px, 16vw, 200px); background: var(--serit); }
+  .kimlik { display: flex; align-items: flex-end; gap: 16px 28px; flex-wrap: wrap; margin-top: -68px; }
+  .avatar :global(.pa) { box-shadow: 0 0 0 8px var(--krem), 0 20px 30px -18px var(--erik); }
+  .kimlik-yazi { flex: 1; min-width: min(280px, 100%); padding-bottom: 6px; }
+  h1 { font-size: clamp(40px, 5vw, 68px); line-height: 0.95; letter-spacing: -0.035em; margin-bottom: 8px; }
+  .ad-satir { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: var(--kucuk); color: var(--murekkep-2); }
+  .ad-satir > span:first-child { font-family: var(--piksel); }
+  .unvan { font: 600 16px/1.5 var(--baslik); color: var(--murekkep); }
+  .kimlik-eylem { display: flex; align-items: center; gap: 16px; padding-bottom: 8px; flex-wrap: wrap; }
+  .abone { padding: 12px 20px; font-size: 16px; }
+  .durum-satiri { flex-basis: 100%; margin: 0; padding: 12px 16px; border-radius: var(--r3); background: var(--seftali); font-size: var(--kucuk); max-width: 62ch; }
+  .durum-satiri[hidden] { display: none; }
+
+  .ust-bilgi { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); padding-top: 28px; padding-bottom: clamp(36px, 5vw, 56px); }
+  .tanitim { font-size: 20px; max-width: 52ch; margin: 0; }
+  .rank-kutu { background: var(--kagit); border-radius: var(--r2); padding: 18px 20px; box-shadow: inset 0 0 0 1px var(--cizgi); align-self: start; }
+  .rank-kutu p { margin: 0; font-size: var(--kucuk); }
+  .kucuk-baslik { font: 600 18px/1.2 var(--baslik); margin-bottom: 6px; letter-spacing: 0; }
+
+  .vitrin { background: var(--seftali); padding: clamp(40px, 6vw, 72px) 0; }
+  .vitrin h2, .koleksiyonlar h2, .isler h2 { margin-bottom: 22px; }
+  .vitrin-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .vitrin-is a { display: grid; height: 100%; text-decoration: none; background: var(--kagit); border-radius: var(--r2); overflow: hidden; transition: transform 0.45s var(--zip); }
+  .vitrin-is a:hover { transform: translateY(-4px) rotate(-0.5deg); }
+  .v-sahne { display: grid; place-items: center; padding: 44px 16px 20px; background: var(--gunes); isolation: isolate; }
+  .vitrin-is:not(.buyuk) .v-sahne { background: var(--krem); }
+  .v-yazi { display: grid; gap: 2px; padding: 14px 18px 18px; }
+  .v-yazi b { font: 600 22px/1.1 var(--baslik); }
+  .v-yazi span { font: 500 14px/1.3 var(--piksel); color: var(--murekkep-2); }
+
+  .koleksiyonlar { padding-top: clamp(40px, 6vw, 72px); }
+  .kol-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+  .kol { display: flex; gap: 18px; align-items: center; padding: 16px; border-radius: var(--r2); background: var(--kagit); box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .kol-resim { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: 40px; flex: none; }
+  .kol-resim img { width: 64px; height: 64px; border-radius: 10px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--kagit); background: var(--ekran); }
+  .kol-resim img:nth-child(2) { transform: translateY(10px) rotate(4deg); }
+  .kol-resim img:nth-child(3) { transform: rotate(-3deg); }
+  .kol-yazi { display: grid; gap: 2px; min-width: 0; padding-left: 26px; }
+  .kol-yazi b { font: 600 20px/1.1 var(--baslik); }
+  .kol-yazi > span:nth-child(2) { font: 500 14px/1.4 var(--piksel); color: var(--murekkep-2); }
+  .kol-isler { font-size: 15px; color: var(--murekkep-2); line-height: 1.45; }
+  .kol-isler a { color: var(--murekkep); }
+
+  .isler { padding-top: clamp(40px, 6vw, 72px); }
+  .sayi { font: 500 0.55em/1 var(--piksel); color: var(--murekkep-2); vertical-align: middle; margin-left: 6px; }
+  .izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 18px; }
+  .is-li { display: grid; }
+
+  @media (max-width: 860px) {
+    .ust-bilgi { grid-template-columns: minmax(0, 1fr); }
+    .vitrin-liste { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .vitrin-is.buyuk { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .kimlik { margin-top: -52px; }
+    .avatar :global(.pa) { --pa: 104px !important; }
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .izgara :global(.cihaz) { --boy: 104px !important; }
+    .izgara :global(.sahne) { padding: 28px 8px 16px; }
+    .izgara :global(.govde) { padding: 12px; }
+    .izgara :global(.alt) { display: none; }
+    .izgara :global(.eylem) { flex-wrap: wrap; }
+    .izgara :global(.gonder) { margin-left: 0; width: 100%; text-align: center; }
+    .izgara :global(.deneme) { margin-left: 0; text-align: left; }
+    .vitrin-is:not(.buyuk) :global(.cihaz) { --boy: 110px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .vitrin-is a:hover { transform: none; } }
+</style>
+
+<script>
+  import { api, canli, oturum } from '../../veri/atolye-api';
+  import { avatarSvg, rankYaz, xpYaz, mesajYaz, seviyeNo, u } from './istemci';
+
+  const kok = document.querySelector<HTMLElement>('[data-profil]');
+  if (kok) void baslat(kok);
+
+  async function baslat(kok: HTMLElement) {
+    const durumSatiri = kok.querySelector<HTMLElement>('[data-durum-satiri]');
+    const abone = kok.querySelector<HTMLButtonElement>('[data-profil-abone]');
+    if (!canli) {
+      abone?.addEventListener('click', () => mesajYaz(durumSatiri, 'Abone olmak için giriş gerekiyor. Giriş sunucu kurulunca açılacak.'));
+      return;
+    }
+    const ad = kok.dataset.dinamik ? new URLSearchParams(location.search).get('ad') ?? '' : kok.dataset.profilAd ?? '';
+    if (kok.dataset.dinamik) {
+      kok.dataset.profilAd = ad;
+      try {
+        const { profil } = await api.profil(ad);
+        const al = (n: string) => kok.querySelector<HTMLElement>(`[data-alan="${n}"]`);
+        document.title = `${profil.gorunen} | Kıpır Atölye`;
+        al('gorunen')!.textContent = profil.gorunen;
+        al('ad')!.textContent = `@${profil.ad}`;
+        al('unvan')!.textContent = profil.unvan;
+        al('tanitim')!.textContent = profil.tanitim;
+        al('serit')!.style.setProperty('--serit', `var(--${/^[a-z]+$/.test(profil.serit) ? profil.serit : 'gunes'})`);
+        al('avatar')!.querySelector('svg')?.replaceWith(avatarSvg(profil.avatar, profil.palet));
+        rankYaz(al('rank')!, profil.resmi ? null : seviyeNo(profil.xp), profil.resmi);
+        const xpKap = kok.querySelector('[data-xp-cubuk]');
+        if (xpKap) xpYaz(xpKap, profil.xp);
+        al('is-sayisi')!.textContent = String(profil.isler.length);
+        kok.querySelector<HTMLElement>('[data-kapali-not]')!.hidden = true;
+        kok.querySelector<HTMLElement>('[data-profil-govde]')!.hidden = false;
+        // İş kartları: Atölye sayfasındaki şablon burada yok; adlarla basit liste
+        const liste = kok.querySelector<HTMLElement>('[data-profil-isler]')!;
+        liste.replaceChildren(...profil.isler.map((is) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = u(`/atolye/is/?id=${encodeURIComponent(is.id)}`);
+          a.textContent = is.baslik;
+          li.append(a);
+          return li;
+        }));
+      } catch {
+        kok.querySelector<HTMLElement>('[data-kapali-not] h3')!.textContent = 'Bu profil bulunamadı.';
+        return;
+      }
+    }
+    abone?.addEventListener('click', async () => {
+      const ben = await oturum();
+      if (!ben) {
+        mesajYaz(durumSatiri, 'Abone olmak için', { ad: 'giriş yap', adres: u(`/giris?donus=${encodeURIComponent(location.pathname + location.search)}`) });
+        return;
+      }
+      try {
+        const y = await fetch(`${import.meta.env.PUBLIC_API.replace(/\/+$/, '')}/api/v1/u/${encodeURIComponent(ad)}/abone`, {
+          method: abone.getAttribute('aria-pressed') === 'true' ? 'DELETE' : 'POST', credentials: 'include', headers: { 'X-Kipir': '1' },
+        });
+        const g = (await y.json()) as { aboneyim?: boolean; hata?: string };
+        if (!y.ok) throw new Error(g.hata);
+        abone.setAttribute('aria-pressed', String(!!g.aboneyim));
+        abone.textContent = g.aboneyim ? 'Abonesin' : 'Abone ol';
+      } catch (e) {
+        mesajYaz(durumSatiri, e instanceof Error && e.message ? e.message : 'Olmadı, yeniden dene.');
+      }
+    });
+  }
+</script>

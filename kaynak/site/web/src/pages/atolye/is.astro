@@ -1,0 +1,16 @@
+---
+// /atolye/is/?id=<kimlik>: topluluk işleri. Statik sitede tek kabuk; sunucu açıkken JS işi API'den doldurur.
+import Taban from '../../layouts/Taban.astro';
+import Duyuru from '../../components/atolye/Duyuru.astro';
+import IsSayfa from '../../components/atolye/IsSayfa.astro';
+import { RESMI, type AtolyeIs } from '../../veri/atolye';
+
+const kabuk: AtolyeIs = {
+  id: 'saat', baslik: 'Topluluk işi', alt: '', aciklama: '', tur: 'resim', durum: 'yayinda', yazar: 'kipir',
+  etiketler: [], kontrol: '', onizleme: '',
+};
+---
+<Taban baslik="Topluluk işi: Atölye" aciklama="Kıpır Atölye'sinde topluluğun yüklediği bir iş.">
+  <Duyuru kisa />
+  <IsSayfa is={kabuk} yazar={RESMI} dinamik />
+</Taban>

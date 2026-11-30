@@ -1,0 +1,23 @@
+---
+// Dönen yuvarlak etiket (çıkartma). Metin bir daire çevresinde döner; hareket azaltmada durur.
+interface Props { metin: string; renk?: string; zemin?: string; boyut?: number; sinif?: string }
+const { metin, renk = 'murekkep', zemin = 'kagit', boyut = 150, sinif = '' } = Astro.props;
+const id = 'yol-' + Math.random().toString(36).slice(2, 8);
+---
+<span class:list={['etiket', sinif]} style={`--boy:${boyut}px;--r:var(--${renk});--z:var(--${zemin})`} aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+    <defs><path id={id} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
+    <circle cx="100" cy="100" r="98" fill="var(--z)" />
+    <text><textPath href={`#${id}`} startOffset="0">{metin}</textPath></text>
+  </svg>
+  <i></i>
+</span>
+
+<style>
+  .etiket { position: absolute; width: var(--boy); aspect-ratio: 1; display: block; z-index: 3; pointer-events: none; }
+  svg { width: 100%; height: 100%; animation: don 18s linear infinite; overflow: visible; }
+  text { font: 600 21px var(--piksel); fill: var(--r); letter-spacing: 0.04em; }
+  i { position: absolute; inset: 37%; border-radius: 6px; background: var(--r); transform: rotate(12deg); }
+  @keyframes don { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { svg { animation: none; } }
+</style>

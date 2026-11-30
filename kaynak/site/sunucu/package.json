@@ -1,0 +1,20 @@
+{
+  "name": "kipir-atolye-sunucu",
+  "private": true,
+  "type": "module",
+  "description": "Kıpır Atölye arka ucu: Cloudflare Worker + D1 + R2. Yayınlanmadı.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --env=\"\"",
+    "db:yerel": "wrangler d1 execute kipir-atolye --local --file=schema.sql",
+    "db:uzak": "wrangler d1 execute kipir-atolye --remote --file=schema.sql",
+    "tip": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

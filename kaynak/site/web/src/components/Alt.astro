@@ -1,0 +1,36 @@
+---
+import { AYAR, u, sayfaVar } from '../veri/ayar';
+const kolonlar = [
+  { ad: 'Kıpır', baglar: [['Ekranları keşfet', '/kesfet'], ['Yardım', '/yardim']] },
+  { ad: 'Topluluk', baglar: [...([['Atölye', '/atolye'], ['Rütbeler', '/rank'], ['Giriş', '/giris']] as [string, string][]).filter(([, y]) => sayfaVar(y)), ['Topluluk', '/topluluk'], ['Paylaş', '/paylas'], ['Topluluk kuralları', '/kurallar'], ['Güvenlik ve denetim', '/guvenlik']] },
+  { ad: 'Yasal', baglar: [['Gizlilik (KVKK)', '/gizlilik'], ['Kullanım koşulları', '/kosullar'], ['İçerik bildir', '/bildir'], ['Künye ve iletişim', '/kunye']] },
+];
+---
+<footer class="alt">
+  <div class="kap">
+    <div class="kolonlar">
+      <p class="tanim">Bağımsız bir kişinin küçük projesi. Reklam yok, takip yok, çerez yok.</p>
+      {kolonlar.map((k) => (
+        <div>
+          <h2>{k.ad}</h2>
+          <ul>{k.baglar.map(([ad, y]) => <li><a href={u(y)}>{ad}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <p class="dev" aria-hidden="true">kıpır</p>
+    <p class="son">Son güncelleme: {AYAR.guncelleme}</p>
+  </div>
+</footer>
+
+<style>
+  .alt { background: var(--erik); color: var(--krem); padding: 72px 0 28px; position: relative; z-index: 2; }
+  .kolonlar { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .tanim { font-size: 19px; max-width: 30ch; color: var(--seftali); }
+  h2 { font: 600 16px/1.2 var(--baslik); color: var(--gunes); margin-bottom: 12px; letter-spacing: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  a { text-decoration: none; color: var(--krem); font-size: 16px; padding: 4px 0; display: inline-block; }
+  a:hover { color: var(--gunes); }
+  .dev { font: 700 clamp(72px, 19vw, 300px)/0.8 var(--baslik); letter-spacing: -0.05em; color: var(--mandalina); margin: 56px 0 18px; white-space: nowrap; }
+  .son { font-size: 14px; color: var(--seftali); margin: 0; }
+  @media (max-width: 760px) { .kolonlar { grid-template-columns: 1fr 1fr; } .tanim { grid-column: 1 / -1; } }
+</style>

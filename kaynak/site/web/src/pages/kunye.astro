@@ -1,0 +1,42 @@
+---
+import Taban from '../layouts/Taban.astro';
+import Ayar from '../components/Ayar.astro';
+import { u } from '../veri/ayar';
+---
+<Taban baslik="Künye ve iletişim" aciklama="Kıpır sitesini işleten kişi ve iletişim bilgileri.">
+<main class="sayfa">
+<div class="kap metin">
+<h1>Künye ve iletişim</h1>
+<p class="giris">Bu site ve uygulama bağımsız bir kişinin projesidir. Aşağıdaki bilgiler 5651 sayılı Kanun md. 3 uyarınca tanıtıcı bilgilerdir.</p>
+
+<div class="tablo">
+<table>
+<tbody>
+<tr><th scope="row">Siteyi işleten / veri sorumlusu</th><td><Ayar alan="sorumlu" /></td></tr>
+<tr><th scope="row">Adres</th><td><Ayar alan="adres" /></td></tr>
+<tr><th scope="row">E-posta</th><td><Ayar alan="eposta" /></td></tr>
+<tr><th scope="row">KEP</th><td><Ayar alan="kep" /></td></tr>
+<tr><th scope="row">Rolü</th><td>Topluluk yüklemeleri için yer sağlayıcı; kendi yayınladığı oyun, sayfa ve uygulama için içerik sağlayıcı</td></tr>
+<tr><th scope="row">Barındırma</th><td>GitHub Pages (site), GitHub Releases (uygulama ve paketler), Cloudflare (topluluk yüklemeleri)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Neyi nereye yazmalı?</h2>
+<ul>
+<li><b>Kurulum ya da bağlantı sorunu:</b> önce <a href={u('/yardim')}>Yardım</a>, olmazsa e-posta.</li>
+<li><b>İçerik bildirimi, telif, resmî talep:</b> <a href={u('/bildir')}>İçerik bildir</a>.</li>
+<li><b>Kişisel veri başvurusu (KVKK):</b> e-posta, konu satırına “KVKK başvurusu” yaz. <a href={u('/gizlilik#haklar')}>Hakların</a>.</li>
+<li><b>Güvenlik açığı:</b> e-posta, herkese açık paylaşmadan önce.</li>
+<li><b>Oyun fikri:</b> e-posta, konu satırına “Oyun önerisi” yaz.</li>
+</ul>
+</div>
+</main>
+</Taban>
+
+<style>
+  .tablo { overflow-x: auto; margin: 14px 0; }
+  .tablo table { margin: 0; overflow-wrap: break-word; hyphens: auto; }
+  @media (max-width: 480px) { .metin .tablo th, .metin .tablo td { padding: 8px 7px; } }
+  .tablo th { width: 38%; }
+</style>

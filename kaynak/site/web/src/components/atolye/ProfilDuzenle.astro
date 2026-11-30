@@ -1,0 +1,280 @@
+---
+// Profil özelleştirme: yeni bir hesabın (Seviye 1, 0 XP) neleri değiştirebildiğini gösteren canlı deneme.
+// Sunucu kapalıyken hiçbir şey kaydedilmez. Sunucu açık ve profil sahibiyle oturum varsa "Kaydet" PATCH /ben/profil'e gider.
+import PikselAvatar from './PikselAvatar.astro';
+import RankRozet from './RankRozet.astro';
+import XpCubuk from './XpCubuk.astro';
+import { KOZMETIKLER, kozmetikAcikMi, KOZMETIK_TUR_AD, ROZETLER, VITRIN_ROZET } from '../../veri/atolye-rank';
+import { uretAvatar } from '../../veri/atolye-avatar';
+import { TANITIM_EN_COK, TAKMA_AD } from '../../../../sunucu/src/kurallar';
+
+const ornekAd = 'yeni-uye';
+const baslangic = uretAvatar(ornekAd);
+const SV = 1;
+const kilit = (k: (typeof KOZMETIKLER)[number]) =>
+  kozmetikAcikMi(k, SV, []) ? '' : k.rozet ? `${ROZETLER.find((r) => r.id === k.rozet)?.ad ?? k.rozet} rozetiyle` : `Seviye ${k.seviye}`;
+const seritler = KOZMETIKLER.filter((k) => k.tur === 'serit');
+const unvanlar = KOZMETIKLER.filter((k) => k.tur === 'unvan');
+const cerceveler = KOZMETIKLER.filter((k) => k.tur === 'cerceve');
+const kostumler = KOZMETIKLER.filter((k) => k.tur === 'kostum');
+---
+<section class="duzenle" aria-labelledby="duzenle-baslik" data-profil-duzenle data-palet={baslangic.palet.join(',')}>
+  <div class="kap">
+    <h2 id="duzenle-baslik">Profilini kendin yaparsın</h2>
+    <p class="giris-metin">Yeni bir hesap böyle başlar: Seviye 1, 0 XP. Aşağıda dene; seviye ve rozet kazandıkça kilitler açılır.{' '}
+    <span data-kayit-notu>Bu bir deneme, hiçbir şey kaydedilmez.</span></p>
+
+    <div class="izgara-d">
+      <div class="onizleme-kart">
+        <div class="serit-on" data-serit-on style="--s:var(--gunes)"></div>
+        <div class="kimlik-on">
+          <span class="avatar-on" data-avatar-on><PikselAvatar avatar={baslangic.avatar} palet={baslangic.palet} boyut={88} /></span>
+          <div class="ad-on">
+            <b data-ad-on>{ornekAd}</b>
+            <span data-unvan-on>Yeni gelen</span>
+          </div>
+          <RankRozet seviye={SV} uzun />
+        </div>
+        <div class="xp-on"><XpCubuk xp={0} kimlik="xp-deneme" /></div>
+        <div class="rozet-yuva" aria-label={`Seçilen rozetler, en çok ${VITRIN_ROZET}`}>
+          {Array.from({ length: VITRIN_ROZET }, () => <span class="yuva">boş</span>)}
+        </div>
+        <p class="tanitim-on" data-tanitim-on>Kısa tanıtımın burada görünür.</p>
+      </div>
+
+      <form class="ayarlar" data-ayarlar>
+        <label class="alan">Takma ad
+          <input type="text" name="ad" value={ornekAd} minlength={TAKMA_AD.enAz} maxlength={TAKMA_AD.enCok} pattern="[a-z0-9-]+" autocomplete="off" data-ad-gir />
+          <span class="ipucu">Küçük harf, rakam ve tire. Herkese görünür; gerçek adını yazma.</span>
+        </label>
+
+        <fieldset class="grup">
+          <legend>Piksel avatar</legend>
+          <div class="cizim">
+            <div class="tuval" role="grid" aria-label="8x8 avatar, hücreye dokununca boyanır" data-tuval>
+              {Array.from({ length: 64 }, (_, i) => (
+                <button type="button" class="hucre" data-i={i} data-r={baslangic.avatar[i]} aria-label={`Satır ${Math.floor(i / 8) + 1}, sütun ${(i % 8) + 1}`}></button>
+              ))}
+            </div>
+            <div class="kalemler">
+              <span class="kucuk">Kalem</span>
+              {[1, 2, 3, 0].map((n, i) => (
+                <button type="button" class="kalem" data-kalem={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={n === 0 ? 'Silgi' : `Renk ${n}`}>
+                  {n === 0 ? 'sil' : ''}
+                </button>
+              ))}
+              <button type="button" class="kucuk-dugme" data-rastgele>Yeniden üret</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grup">
+          <legend>{KOZMETIK_TUR_AD.serit}</legend>
+          <div class="renkler">
+            {seritler.map((k, i) => (
+              <label class="renk" title={kilit(k) ? `${k.ad}: ${kilit(k)} açılır` : k.ad}>
+                <input type="radio" name="serit" value={k.renk} checked={i === 0} disabled={!!kilit(k)} />
+                <span style={`--r:var(--${k.renk})`}></span>
+                <i>{kilit(k) ? kilit(k).replace('Seviye ', 'Sv') : k.ad}</i>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label class="alan">{KOZMETIK_TUR_AD.unvan}
+          <select name="unvan" data-unvan-sec>
+            {unvanlar.map((k) => <option value={k.ad} disabled={!!kilit(k)}>{k.ad}{kilit(k) ? ` (${kilit(k)})` : ''}</option>)}
+          </select>
+        </label>
+
+        <div class="kilitli-gruplar">
+          {[['cerceve', cerceveler], ['kostum', kostumler]].map(([tur, liste]) => (
+            <fieldset class="grup">
+              <legend>{KOZMETIK_TUR_AD[tur as 'cerceve' | 'kostum']}</legend>
+              <ul class="kilit-liste">
+                {(liste as typeof KOZMETIKLER).map((k) => (
+                  <li class:list={{ acik: !kilit(k) }}><span>{k.ad}</span><span class="kilit">{kilit(k) || 'açık'}</span></li>
+                ))}
+              </ul>
+            </fieldset>
+          ))}
+        </div>
+
+        <label class="alan">Kısa tanıtım <span class="ipucu-ic">en çok {TANITIM_EN_COK} harf</span>
+          <textarea name="tanitim" rows="2" maxlength={TANITIM_EN_COK} placeholder="Ne çizersin, ne yaparsın?" data-tanitim-gir></textarea>
+        </label>
+
+        <p class="ipucu">Rozet vitrini (en çok {VITRIN_ROZET}) ve iş vitrini (en çok 3) rozet ve yayında iş oldukça seçilir.</p>
+        <div class="sira" data-kaydet-sira hidden>
+          <button type="submit" class="dugme">Kaydet</button>
+          <span class="ipucu" role="status" data-kaydet-durum></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .duzenle { background: var(--krem); padding: clamp(48px, 7vw, 96px) 0; border-top: 1px solid var(--cizgi); }
+  h2 { margin-bottom: 12px; }
+  .giris-metin { max-width: 62ch; margin-bottom: 28px; }
+  .izgara-d { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+
+  .onizleme-kart { position: sticky; top: 20px; background: var(--kagit); border-radius: var(--r2); overflow: hidden; box-shadow: inset 0 0 0 1px var(--cizgi); padding-bottom: 22px; }
+  .serit-on { height: 96px; background: var(--s); transition: background-color 0.3s; }
+  .kimlik-on { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; padding: 0 22px; margin-top: -44px; }
+  .avatar-on :global(.pa) { box-shadow: 0 0 0 5px var(--kagit); }
+  .ad-on { display: grid; gap: 2px; padding-bottom: 4px; min-width: 0; flex: 1 1 150px; }
+  .ad-on b { font: 600 24px/1.1 var(--baslik); overflow-wrap: anywhere; }
+  .ad-on span { font-size: 15px; color: var(--murekkep-2); }
+  .xp-on { padding: 18px 22px 0; }
+  .rozet-yuva { display: flex; gap: 10px; padding: 16px 22px 0; }
+  .yuva { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; border: 2px dashed var(--cizgi); font: 500 13px/1 var(--piksel); color: var(--murekkep-2); }
+  .tanitim-on { margin: 14px 22px 0; font-size: var(--kucuk); color: var(--murekkep-2); overflow-wrap: anywhere; }
+
+  .ayarlar { display: grid; gap: 18px; }
+  .alan { display: grid; gap: 6px; font: 600 17px/1.2 var(--baslik); }
+  .alan input, .alan select, .alan textarea {
+    font: 400 17px/1.4 var(--govde); color: var(--murekkep); background: var(--kagit);
+    border: 1.5px solid var(--cizgi); border-radius: var(--r3); padding: 11px 13px; width: 100%;
+  }
+  .alan :is(input, select, textarea):focus-visible { outline: 3px solid var(--murekkep); outline-offset: 1px; }
+  .ipucu, .ipucu-ic { font: 400 15px/1.4 var(--govde); color: var(--murekkep-2); margin: 0; }
+  .grup { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font: 600 17px/1.2 var(--baslik); margin-bottom: 10px; padding: 0; }
+
+  .cizim { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .tuval { display: grid; grid-template-columns: repeat(8, 26px); gap: 2px; padding: 6px; background: var(--ekran); border-radius: 10px; }
+  .hucre { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 3px; cursor: crosshair; background: color-mix(in srgb, var(--kagit) 10%, transparent); }
+  .hucre[data-r='1'] { background: var(--c1); }
+  .hucre[data-r='2'] { background: var(--c2); }
+  .hucre[data-r='3'] { background: var(--c3); }
+  .hucre:focus-visible { outline: 2px solid var(--gunes); outline-offset: 0; border-radius: 3px; }
+  .kalemler { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 220px; }
+  .kucuk { width: 100%; font-size: 15px; color: var(--murekkep-2); }
+  .kalem { width: 40px; height: 40px; border-radius: 10px; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--cizgi); background: var(--kagit); font: 500 13px/1 var(--piksel); color: var(--murekkep); }
+  .kalem[data-kalem='1'] { background: var(--c1); }
+  .kalem[data-kalem='2'] { background: var(--c2); }
+  .kalem[data-kalem='3'] { background: var(--c3); }
+  .kalem[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--kagit), 0 0 0 5px var(--murekkep); }
+  .kucuk-dugme { font: 600 15px/1 var(--baslik); border: 0; background: none; color: var(--murekkep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
+
+  .renkler { display: flex; flex-wrap: wrap; gap: 10px; }
+  .renk { display: grid; justify-items: center; gap: 4px; cursor: pointer; position: relative; }
+  .renk input { position: absolute; opacity: 0; width: 44px; height: 44px; margin: 0; cursor: pointer; }
+  .renk span { width: 44px; height: 44px; border-radius: 12px; background: var(--r); box-shadow: inset 0 0 0 1.5px var(--cizgi); }
+  .renk i { font: 500 13px/1 var(--piksel); font-style: normal; color: var(--murekkep-2); }
+  .renk input:checked + span { box-shadow: 0 0 0 3px var(--krem), 0 0 0 5px var(--murekkep); }
+  .renk input:focus-visible + span { outline: 3px solid var(--murekkep); outline-offset: 4px; }
+  .renk input:disabled + span { opacity: 0.35; }
+  .renk input:disabled { cursor: not-allowed; }
+
+  .kilitli-gruplar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .kilit-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+  .kilit-liste li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); font-size: 15px; }
+  .kilit { font: 500 13px/1.6 var(--piksel); color: var(--murekkep-2); white-space: nowrap; }
+  .kilit-liste li.acik .kilit { color: var(--ahududu); }
+  [data-kaydet-sira][hidden] { display: none; }
+
+  @media (max-width: 900px) {
+    .izgara-d { grid-template-columns: minmax(0, 1fr); }
+    .onizleme-kart { position: static; }
+  }
+  @media (max-width: 520px) {
+    .kilitli-gruplar { grid-template-columns: minmax(0, 1fr); }
+    .tuval { grid-template-columns: repeat(8, 30px); }
+    .hucre { width: 30px; height: 30px; }
+  }
+</style>
+
+<script>
+  import { uretAvatar } from '../../veri/atolye-avatar';
+  import { avatarSvg } from './istemci';
+  import { canli, oturum } from '../../veri/atolye-api';
+
+  const kok = document.querySelector<HTMLElement>('[data-profil-duzenle]');
+  if (kok) baslat(kok);
+
+  function baslat(kok: HTMLElement) {
+    let palet = (kok.dataset.palet ?? '').split(',');
+    let kalem = '1';
+    let cizildi = false;
+    const hucreler = [...kok.querySelectorAll<HTMLButtonElement>('.hucre')];
+    const avatarKap = kok.querySelector<HTMLElement>('[data-avatar-on]')!;
+    const adGir = kok.querySelector<HTMLInputElement>('[data-ad-gir]')!;
+
+    function paletYaz() {
+      palet.slice(1).forEach((r, i) => kok.style.setProperty(`--c${i + 1}`, `var(--${r})`));
+    }
+    function avatarYaz() {
+      const veri = hucreler.map((h) => h.dataset.r ?? '0').join('');
+      avatarKap.querySelector('svg')?.replaceWith(avatarSvg(veri, palet));
+    }
+    function uret(tohum: string) {
+      const a = uretAvatar(tohum);
+      palet = [...a.palet];
+      hucreler.forEach((h, i) => { h.dataset.r = a.avatar[i]; });
+      paletYaz();
+      avatarYaz();
+    }
+    paletYaz();
+
+    let basili = false;
+    const boya = (h: HTMLButtonElement) => { h.dataset.r = kalem; cizildi = true; avatarYaz(); };
+    hucreler.forEach((h) => {
+      h.addEventListener('pointerdown', (e) => { e.preventDefault(); basili = true; boya(h); });
+      h.addEventListener('pointerenter', () => { if (basili) boya(h); });
+      h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); boya(h); } });
+    });
+    window.addEventListener('pointerup', () => { basili = false; });
+
+    kok.querySelectorAll<HTMLButtonElement>('[data-kalem]').forEach((b) => b.addEventListener('click', () => {
+      kalem = b.dataset.kalem!;
+      kok.querySelectorAll('[data-kalem]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    kok.querySelector('[data-rastgele]')?.addEventListener('click', () => { cizildi = false; uret(adGir.value + Math.random()); });
+
+    adGir.addEventListener('input', () => {
+      const ad = adGir.value.toLocaleLowerCase('tr').replace(/[^a-z0-9-]/g, '').slice(0, 20);
+      if (ad !== adGir.value) adGir.value = ad;
+      kok.querySelector('[data-ad-on]')!.textContent = ad || 'takma-ad';
+      if (!cizildi) uret(ad);
+    });
+    kok.querySelectorAll<HTMLInputElement>('input[name="serit"]').forEach((r) => r.addEventListener('change', () => {
+      kok.querySelector<HTMLElement>('[data-serit-on]')!.style.setProperty('--s', `var(--${r.value})`);
+    }));
+    const unvanSec = kok.querySelector<HTMLSelectElement>('[data-unvan-sec]')!;
+    unvanSec.addEventListener('change', () => { kok.querySelector('[data-unvan-on]')!.textContent = unvanSec.value; });
+    const tanitim = kok.querySelector<HTMLTextAreaElement>('[data-tanitim-gir]')!;
+    tanitim.addEventListener('input', () => {
+      kok.querySelector('[data-tanitim-on]')!.textContent = tanitim.value.trim() || 'Kısa tanıtımın burada görünür.';
+    });
+
+    const form = kok.querySelector<HTMLFormElement>('[data-ayarlar]')!;
+    form.addEventListener('submit', (e) => e.preventDefault());
+    if (!canli) return;
+    // Sunucu açık: profil sahibi kendi sayfasındaysa kaydet düğmesi çıkar
+    void oturum().then((ben) => {
+      const sayfaSahibi = document.querySelector<HTMLElement>('[data-profil-ad]')?.dataset.profilAd;
+      if (!ben || ben.ad !== sayfaSahibi) return;
+      kok.querySelector<HTMLElement>('[data-kayit-notu]')!.textContent = 'Değişikliklerin Kaydet ile profiline yazılır.';
+      kok.querySelector<HTMLElement>('[data-kaydet-sira]')!.hidden = false;
+      form.addEventListener('submit', async () => {
+        const durum = kok.querySelector<HTMLElement>('[data-kaydet-durum]')!;
+        const v = new FormData(form);
+        try {
+          const y = await fetch(`${import.meta.env.PUBLIC_API.replace(/\/+$/, '')}/api/v1/ben/profil`, {
+            method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-Kipir': '1' },
+            body: JSON.stringify({
+              avatar: hucreler.map((h) => h.dataset.r ?? '0').join(''), palet,
+              serit: v.get('serit'), unvan: v.get('unvan'), tanitim: v.get('tanitim'),
+            }),
+          });
+          durum.textContent = y.ok ? 'Kaydedildi.' : ((await y.json().catch(() => ({}))) as { hata?: string }).hata ?? 'Kaydedilemedi.';
+        } catch {
+          durum.textContent = 'Kaydedilemedi.';
+        }
+      });
+    });
+  }
+</script>
