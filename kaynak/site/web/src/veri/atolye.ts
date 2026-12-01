@@ -8,9 +8,9 @@ export type { IsTuru };
 
 export type Sekme = 'populer' | 'yeni' | 'gonderilen' | 'takip';
 export const SEKMELER: readonly { id: Sekme; ad: string; bos: string }[] = [
-  { id: 'populer', ad: 'Popüler', bos: 'Oylar sunucu açılınca sayılacak. Şimdilik en yeniler önde.' },
+  { id: 'populer', ad: 'Popüler', bos: 'Oylar hesaplar açılınca sayılacak. Şimdilik en yeniler önde.' },
   { id: 'yeni', ad: 'Yeni', bos: '' },
-  { id: 'gonderilen', ad: 'En çok gönderilen', bos: 'Gönderim sayıları sunucu açılınca tutulacak. Şimdilik en yeniler önde.' },
+  { id: 'gonderilen', ad: 'En çok gönderilen', bos: 'Gönderim sayıları hesaplar açılınca tutulacak. Şimdilik en yeniler önde.' },
   { id: 'takip', ad: 'Takip ettiklerin', bos: '' },
 ];
 

@@ -41,7 +41,7 @@ const NEDENLER = [
     <div class="kap" data-kapali-not>
       <BosEkran ekran={'sunucu\nbekleniyor'} zemin="seftali">
         <h3>Topluluk işleri burada açılacak.</h3>
-        <p>Bu adres topluluğun yüklediği işler için. Yükleme sunucu kurulunca açılacak; şimdilik Kıpır ekibinin işleri Atölye'de.</p>
+        <p>Bu adres topluluğun yüklediği işler için. Yükleme hesaplarla birlikte açılacak; şimdilik Kıpır ekibinin işleri Atölye'de.</p>
         <div class="sira"><a class="dugme" href={u('/atolye')}>Atölye'ye dön</a></div>
       </BosEkran>
     </div>
@@ -132,7 +132,7 @@ const NEDENLER = [
           <BosEkran ekran={'yorum\nyok'} zemin="seftali" boyut={120} kimlik="yorum-bos">
             <h3>Henüz yorum yok.</h3>
             <p>Giriş açılınca ilk yorumu sen yazabilirsin.</p>
-            <div class="sira"><a class="dugme acik" href={u('/giris')} data-giris-bag>Giriş yap</a></div>
+            <div class="sira"><a class="dugme acik" href={u('/giris')} data-giris-bag>Katıl</a></div>
           </BosEkran>
           <form class="yorum-yaz" hidden data-yorum-form>
             <label for="yorum-metni">Yorumun</label>
@@ -145,7 +145,7 @@ const NEDENLER = [
       <aside class="yan" aria-label="İş bilgileri">
         <dl class="bilgi-tablo">
           <div><dt>Tür</dt><dd data-alan="b-tur">{turAdi(is.tur)}</dd></div>
-          <div><dt>Ekran</dt><dd>128x128</dd></div>
+          <div><dt>Ekran</dt><dd>240x280</dd></div>
           {is.kontrol && <div><dt>Kontrol</dt><dd>{is.kontrol}</dd></div>}
           <div><dt>Yayın</dt><dd data-alan="b-tarih">{is.eklendi ? tarihYaz(is.eklendi) : 'Henüz değil'}</dd></div>
           <div><dt>Yapan</dt><dd><a href={u(`/u/${yazar.ad}`)} data-alan="b-yazar">{yazar.gorunen}</a></dd></div>

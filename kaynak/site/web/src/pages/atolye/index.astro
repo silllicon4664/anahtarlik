@@ -8,6 +8,8 @@ import BosEkran from '../../components/atolye/BosEkran.astro';
 import { u } from '../../veri/ayar';
 import { SIRALI_ISLER, YAZARLAR, RESMI, SEKMELER, ARALIKLAR, TURLER, TUM_ETIKETLER, kisaAd, type AtolyeIs } from '../../veri/atolye';
 
+// Resmî işler Oyunlar'da (karar 01.12); Atölye yalnız topluluk işlerini listeler.
+const TOPLULUK_ISLERI = SIRALI_ISLER.filter((is) => !(YAZARLAR[is.yazar] ?? RESMI).resmi);
 const sablonIs: AtolyeIs = {
   id: 'saat', baslik: '', alt: '', aciklama: '', tur: 'resim', durum: 'yayinda', yazar: 'kipir',
   etiketler: [], kontrol: '', onizleme: '',
@@ -24,7 +26,7 @@ const sablonIs: AtolyeIs = {
       </div>
       <div class="sira bas-eylem">
         <a class="dugme" href={u('/atolye/yukle')}>İş yükle</a>
-        <a class="dugme acik" href={u('/giris')}>Giriş yap</a>
+        <a class="dugme acik" href={u('/giris')}>Katıl</a>
       </div>
     </div>
   </section>
@@ -60,19 +62,28 @@ const sablonIs: AtolyeIs = {
       </div>
     </div>
   </section>
-  <noscript><style is:inline>[data-arac]{display:none}</style></noscript>
+  <noscript><style is:inline>[data-arac]{display:none}  .ilk-is { background: var(--kagit); border-radius: var(--r2); padding: 32px; display: grid; gap: 12px; max-width: 760px; }
+  .ilk-is h3 { font-size: var(--b3); }
+</style></noscript>
 
   <section class="liste" aria-labelledby="liste-baslik">
     <div class="kap">
       <div class="liste-ust">
         <h2 id="liste-baslik" class="gizli">İşler</h2>
-        <p class="sayac" aria-live="polite" data-sayac>{SIRALI_ISLER.length} iş, hepsi Kıpır ekibinden</p>
+        <p class="sayac" aria-live="polite" data-sayac>{TOPLULUK_ISLERI.length} topluluk işi</p>
         <p class="sekme-not" data-sekme-not>{SEKMELER[0].bos}</p>
       </div>
 
       <ul class="izgara" data-izgara>
-        {SIRALI_ISLER.map((is) => <li class="is-li"><IsKart is={is} yazar={YAZARLAR[is.yazar] ?? RESMI} /></li>)}
+        {TOPLULUK_ISLERI.map((is) => <li class="is-li"><IsKart is={is} yazar={YAZARLAR[is.yazar] ?? RESMI} /></li>)}
       </ul>
+      {TOPLULUK_ISLERI.length === 0 && (
+        <div class="ilk-is">
+          <h3>Atölye topluluğun vitrini; ilk işler yolda.</h3>
+          <p>Kıpır ekibinin oyunları ve ekranları <a href={u('/oyunlar')}>Oyunlar</a> sayfasında. Buraya senin çizdiğin resimler, kadranlar ve oyunlar gelecek.</p>
+          <div class="sira"><a class="dugme" href={u('/atolye/yukle')}>İş yükle</a><a class="dugme acik" href={u('/oyunlar')}>Oyunlara bak</a></div>
+        </div>
+      )}
 
       <BosEkran ekran={'0 iş\nburada'} zemin="seftali" gizli kimlik="bos-suzgec">
         <h3 data-bos-baslik>Burada henüz iş yok.</h3>
@@ -86,9 +97,9 @@ const sablonIs: AtolyeIs = {
       <BosEkran ekran={'takip\nyok'} zemin="gunes" gizli kimlik="bos-takip">
         <h3>Takip ettiğin kimse yok, daha.</h3>
         <p>Beğendiğin yapımcının profilinde ya da işinde <b>Abone ol</b>'a dokun; yeni işleri burada toplanır.
-        Abonelik için giriş gerekiyor; giriş sunucu kurulunca açılacak.</p>
+        Abonelik için giriş gerekiyor; hesaplar henüz açılmadı.</p>
         <div class="sira">
-          <a class="dugme" href={u('/giris')}>Giriş yap</a>
+          <a class="dugme" href={u('/giris')}>Katıl</a>
           <a class="dugme acik" href={u('/u/kipir')}>Kıpır ekibinin profili</a>
         </div>
       </BosEkran>
@@ -206,8 +217,8 @@ const sablonIs: AtolyeIs = {
     const aralikSec = kok.querySelector<HTMLSelectElement>('[data-aralik]')!;
     const dahaKap = kok.querySelector<HTMLElement>('[data-daha-kap]')!;
     const NOTLAR: Record<string, string> = {
-      populer: 'Oylar sunucu açılınca sayılacak. Şimdilik en yeniler önde.',
-      gonderilen: 'Gönderim sayıları sunucu açılınca tutulacak. Şimdilik en yeniler önde.',
+      populer: 'Oylar hesaplar açılınca sayılacak. Şimdilik en yeniler önde.',
+      gonderilen: 'Gönderim sayıları hesaplar açılınca tutulacak. Şimdilik en yeniler önde.',
     };
     const TUR_AD: Record<string, string> = { resim: 'resim', gif: 'GIF', saat: 'saat kadranı', oyun: 'oyun' };
 
@@ -250,7 +261,7 @@ const sablonIs: AtolyeIs = {
         const metin = bosSuzgec.querySelector<HTMLElement>('[data-bos-metin]')!;
         if (durum.tur && !durum.etiket && !durum.q && durum.aralik === 'tum') {
           baslik.textContent = `Burada henüz ${TUR_AD[durum.tur] ?? 'iş'} yok.`;
-          metin.textContent = 'İlk yükleyen sen olabilirsin. Yükleme sunucu kurulunca açılacak; o zamana kadar hazırlanabilirsin.';
+          metin.textContent = 'İlk yükleyen sen olabilirsin. Yükleme hesaplarla birlikte açılacak; o zamana kadar hazırlanabilirsin.';
         } else if (durum.aralik !== 'tum') {
           baslik.textContent = 'Bu aralıkta yeni iş yok.';
           metin.textContent = 'Zaman aralığını genişlet ya da süzgeci temizle.';

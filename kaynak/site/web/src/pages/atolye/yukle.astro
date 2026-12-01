@@ -85,24 +85,24 @@ const boyutYaz = (b: number) => (b >= 1024 * 1024 ? `${b / (1024 * 1024)} MB` : 
       </fieldset>
 
       <div class="gonder-satir">
-        <button type="submit" class="dugme" disabled={!canli} data-gonder>{canli ? 'Yükle' : 'Yükleme sunucu kurulunca açılacak'}</button>
-        <p class="durum" role="status" data-durum>{canli ? '' : 'Formu doldurup önizlemeye bakabilirsin; gönderme düğmesi sunucu açılınca çalışır.'}</p>
+        <button type="submit" class="dugme" disabled={!canli} data-gonder>{canli ? 'Yükle' : 'Yükleme henüz kapalı'}</button>
+        <p class="durum" role="status" data-durum>{canli ? '' : 'Formu doldurup önizlemeye bakabilirsin; gönderme düğmesi hesaplar açılınca çalışır.'}</p>
       </div>
     </form>
 
     <aside class="yan" aria-label="Önizleme ve sonrası">
       <div class="onizleme">
         <div class="ekran-sec" role="group" aria-label="Önizleme ekranı">
-          <button type="button" aria-pressed="true" data-ekran="kare">Bugünkü Kıpır</button>
-          <button type="button" aria-pressed="false" data-ekran="dikey">Yeni ekran</button>
+          <button type="button" aria-pressed="true" data-ekran="dikey">Kıpır (240x280)</button>
+          <button type="button" aria-pressed="false" data-ekran="kare">İlk sürüm (128x128)</button>
         </div>
-        <span class="cerceve" data-cerceve aria-hidden="true">
+        <span class="cerceve dikey" data-cerceve aria-hidden="true">
           <span class="ekr">
             <img alt="" data-onizleme hidden />
             <span class="yer" data-yer>dosya<br />bekliyor<i></i></span>
           </span>
         </span>
-        <p class="not" data-ekran-not>128x128. Önizleme ekranı doldurur, taşan kenar görünmez.</p>
+        <p class="not" data-ekran-not>240x280, Kıpır'ın dikey ekranı. Önizleme ekranı doldurur, taşan kenar görünmez.</p>
       </div>
 
       <div class="sonra">
@@ -302,8 +302,8 @@ const boyutYaz = (b: number) => (b >= 1024 * 1024 ? `${b / (1024 * 1024)} MB` : 
       const dikey = b.dataset.ekran === 'dikey';
       cerceve.classList.toggle('dikey', dikey);
       ekranNot.textContent = dikey
-        ? '240x280, gelecek sürümün dikey ekranı. Önizleme ekranı doldurur, taşan kenar görünmez.'
-        : '128x128. Önizleme ekranı doldurur, taşan kenar görünmez.';
+        ? "240x280, Kıpır'ın dikey ekranı. Önizleme ekranı doldurur, taşan kenar görünmez."
+        : '128x128, ilk sürümün kare ekranı. Önizleme ekranı doldurur, taşan kenar görünmez.';
     }));
 
     function etiketler(): string[] {
@@ -324,7 +324,7 @@ const boyutYaz = (b: number) => (b >= 1024 * 1024 ? `${b / (1024 * 1024)} MB` : 
         gonder.textContent = 'Yüklemek için giriş yap';
         const a = document.createElement('a');
         a.href = u(`/giris?donus=${encodeURIComponent(location.pathname)}`);
-        a.textContent = 'Giriş yap';
+        a.textContent = 'Katıl';
         durum.replaceChildren('Yükleme hesap ister. ', a, '.');
       }
     });

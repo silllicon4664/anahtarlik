@@ -2,23 +2,65 @@
 import Taban from '../layouts/Taban.astro';
 import Cihaz from '../components/Cihaz.astro';
 import { u, sayfaVar } from '../veri/ayar';
+import { KONULAR, sonEtkinlik, tarihYaz } from '../veri/forum-ornek';
+import { SIRALI_ISLER } from '../veri/atolye';
 
 const karolar = [
-  { id: 'kum', ekran: 'Düşen kum', baslik: 'Fotoğraf ve manzara', metin: 'Kendi çektiğin manzara, eşya, hayvan, yemek fotoğrafları. Kişi fotoğrafı topluluğa gitmez.', renk: 'gunes', boy: 210 },
-  { id: 'hayat', ekran: 'Hayat oyunu', baslik: 'Piksel çizim ve GIF', metin: 'Kendi çizdiğin piksel çizimler, GIF’ler, animasyonlar. 128x128 için çizilmiş işler en iyi görünür.', renk: 'kagit', boy: 160 },
-  { id: 'saat', ekran: 'Saat', baslik: 'Saat kadranı', metin: 'Kendi yaptığın saat kadranları. Kadran telefonda hazırlanır, ibreleri Kıpır kendisi ilerletir.', renk: 'krem', boy: 160 },
-  { id: 'labirent', ekran: 'Labirent', baslik: 'Oyun fikri', metin: 'Fikrini ya da kaynak kodunu gönder. Oyunlar yalnız geliştirici imzasıyla yayınlanır: incelenir, kartta denenir, sonra adınla çıkar.', renk: 'mandalina', boy: 210 },
+  { id: 'kum', ekran: 'Düşen kum', baslik: 'Fotoğraf ve manzara', metin: 'Kendi çektiğin manzara, eşya, hayvan, yemek fotoğrafları. Kişi fotoğrafı topluluğa gitmez.', renk: 'gunes', boy: 170 },
+  { id: 'hayat', ekran: 'Hayat oyunu', baslik: 'Piksel çizim ve GIF', metin: 'Kendi çizdiğin piksel çizimler, GIF’ler, animasyonlar. 240x280 için çizilmiş işler en iyi görünür.', renk: 'kagit', boy: 130 },
+  { id: 'saat', ekran: 'Saat', baslik: 'Saat kadranı', metin: 'Kendi yaptığın saat kadranları. Kadran telefonda hazırlanır, ibreleri Kıpır kendisi ilerletir.', renk: 'krem', boy: 130 },
+  { id: 'labirent', ekran: 'Labirent', baslik: 'Oyun', metin: 'Fikrini ya da kaynak kodunu gönder. Oyunlar yalnız geliştirici imzasıyla yayınlanır: incelenir, kartta denenir, sonra adınla çıkar.', renk: 'mandalina', boy: 170 },
 ];
+const isler = SIRALI_ISLER.slice(0, 4);
+const konular = [...KONULAR].sort((a, b) => sonEtkinlik(b).localeCompare(sonEtkinlik(a))).slice(0, 3);
+const forum = sayfaVar('/tartismalar');
+const atolye = sayfaVar('/atolye');
 ---
-<Taban baslik="Topluluk" aciklama="Küçük ekran için çizenlerin, yapanların ve oynayanların yeri. Topluluk yeni açılıyor." zemin="gunes">
-{sayfaVar('/atolye') && (
-  <a class="atolye-gecis" href={u('/atolye')}>Topluluk artık Atölye'de: eserlere bak, oy ver, yükle</a>
-)}
+<Taban baslik="Topluluk" aciklama="Kıpır topluluğu: Atölye'de yapılan işler, Tartışmalar'da konuşulanlar, Yayınlar'da duyurular." zemin="gunes">
 <main class="topluluk">
   <section class="bant bas">
     <div class="kap">
       <h1>Topluluk</h1>
-      <p class="giris">Küçük ekran için çizenlerin, yapanların ve oynayanların yeri. Daha yeni açılıyor; ilk işler yükleme açılınca burada görünecek.</p>
+      <p class="giris">Küçük ekran için çizenlerin, yapanların ve oynayanların yeri. Hesaplar henüz açılmadı; şimdilik gezebilir, okuyabilir, hazırlanabilirsin.</p>
+      <div class="sira">
+        {atolye && <a class="dugme" href={u('/atolye/yukle')}>İş yükle</a>}
+        {sayfaVar('/giris') && <a class="dugme acik" href={u('/giris')}>Katıl</a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="bant kapilar" aria-label="Topluluğun bölümleri">
+    <div class="kap kapi-izgara">
+      {atolye && (
+        <article class="kapi buyuk">
+          <h2><a href={u('/atolye')}>Atölye</a></h2>
+          <p>Kıpır'ın ekranı için yapılan resimler, GIF'ler, kadranlar ve oyunlar. Oy ver, koleksiyon yap, beğendiğini Kıpır'ına gönder.</p>
+          <ul class="isler">
+            {isler.map((i) => (
+              <li><a href={u(`/atolye/${i.id}`)}><Cihaz id={i.id} ad={i.baslik} boyut={92} /><span>{i.baslik}</span></a></li>
+            ))}
+          </ul>
+          <p class="not">Şimdilik yalnız Kıpır ekibinin işleri var; topluluk yüklemesi hesaplarla birlikte açılacak.</p>
+        </article>
+      )}
+      {forum && (
+        <article class="kapi">
+          <h2><a href={u('/tartismalar')}>Tartışmalar</a></h2>
+          <p>Soru sor, fikir at, oyun öner.</p>
+          <ol class="konular">
+            {konular.map((k) => (
+              <li><a href={u(`/tartismalar/${k.id}`)}>{k.baslik}</a><span>örnek, {tarihYaz(sonEtkinlik(k))}</span></li>
+            ))}
+          </ol>
+        </article>
+      )}
+      {sayfaVar('/yayinlar') && (
+        <article class="kapi">
+          <h2><a href={u('/yayinlar')}>Yayınlar</a></h2>
+          <p>Duyurular, sürüm notları ve geliştirici günlüğü.</p>
+          <p class="son-yazi"><a href={u('/yayinlar')}>Kıpır'ın yeni hali yolda</a><span>1 Aralık 2026</span></p>
+        </article>
+      )}
     </div>
   </section>
 
@@ -40,29 +82,10 @@ const karolar = [
     </div>
   </section>
 
-  <section class="bant tema" aria-labelledby="tema">
-    <div class="kap">
-      <div class="tema-kart">
-        <h2 id="tema">Haftalık tema</h2>
-        <p>Yakında: her hafta tek kelimelik bir tema, gelenler burada sergilenecek.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="bant denetim" aria-labelledby="denetim">
     <div class="kap dar">
       <h2 id="denetim">Nasıl denetleniyor?</h2>
       <p>Topluluğa yüklenen her fotoğraf ve GIF, yayına çıkmadan önce makine ve insan tarafından taranır; şüpheli olan yayına çıkmaz. Neyin nasıl yapıldığını <a href={u('/guvenlik')}>Güvenlik ve denetim</a>, neyin paylaşılabileceğini <a href={u('/kurallar')}>Topluluk kuralları</a> anlatıyor.</p>
-    </div>
-  </section>
-
-  <section class="bant son" aria-labelledby="sira-sende">
-    <div class="kap">
-      <h2 id="sira-sende">Sıra sende</h2>
-      <div class="sira">
-        <a class="dugme" href={u('/paylas')}>Paylaşmaya hazırlan</a>
-        <a class="dugme acik" href={u('/kesfet')}>Ekranları keşfet</a>
-      </div>
     </div>
   </section>
 </main>
@@ -96,31 +119,41 @@ const karolar = [
   .karo h3 { font-size: clamp(26px, 2.8vw, 38px); margin-bottom: 10px; }
   .karo p { margin: 0; color: var(--murekkep); max-width: 36ch; }
 
-  .tema { background: var(--mandalina); }
-  .tema-kart { background: var(--krem); border-radius: var(--r2); padding: clamp(28px, 5vw, 56px); max-width: 760px; transform: rotate(-1deg); }
-  .tema-kart h2 { margin-bottom: 14px; }
-  .tema-kart p { margin: 0; font-size: 21px; max-width: 40ch; }
+  .bas .sira { margin-top: 24px; }
+  .kapilar { background: var(--krem); }
+  .kapi-izgara { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+  .kapi { background: var(--kagit); border-radius: var(--r2); padding: clamp(22px, 3vw, 32px); min-width: 0; }
+  .kapi.buyuk { grid-row: span 2; background: var(--seftali); }
+  .kapi h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 8px; }
+  .kapi h2 a { text-decoration: none; }
+  .kapi h2 a:hover { text-decoration: underline; }
+  .kapi > p { margin: 0 0 16px; color: var(--murekkep); }
+  .kapi .not { font-size: var(--kucuk); color: var(--murekkep-2); margin: 16px 0 0; }
+  .isler { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .isler a { display: grid; justify-items: center; gap: 8px; padding-top: 16px; text-decoration: none; font: 550 16px/1.2 var(--baslik); text-align: center; }
+  .konular { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .konular li, .son-yazi { display: grid; gap: 2px; }
+  .konular a, .son-yazi a { font: 550 18px/1.25 var(--baslik); }
+  .konular span, .son-yazi span { font-size: var(--kucuk); color: var(--murekkep-2); }
 
   .denetim { background: var(--krem); }
   .denetim h2 { margin-bottom: 16px; }
   .denetim p { margin: 0; max-width: 62ch; }
 
-  .son { background: var(--gunes); }
-  .son h2 { margin-bottom: 24px; }
 
   @media (max-width: 900px) {
     .karolar { grid-template-columns: 1fr 1fr; }
+    .kapi-izgara { grid-template-columns: minmax(0, 1fr); }
+    .kapi.buyuk { grid-row: auto; }
     .karo:nth-child(n) { grid-column: auto; flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 560px) {
     .karolar { grid-template-columns: 1fr; }
     .karo { padding: 22px; gap: 16px; }
     .karo :global(.cihaz) { --boy: 150px !important; }
-    .tema-kart { transform: none; }
+    .isler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .karo:hover :global(.cihaz) { transform: none; }
   }
-  .atolye-gecis { display: block; text-align: center; background: var(--murekkep); color: var(--gunes); font: 600 17px var(--baslik); padding: 14px 20px; text-decoration: none; }
-  .atolye-gecis:hover { color: var(--krem); }
 </style>

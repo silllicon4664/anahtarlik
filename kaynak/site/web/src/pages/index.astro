@@ -28,28 +28,43 @@ const ilk = karusel[0];
         <p class="alt-baslik">Kıpır; fotoğrafın, müziğin, saatin ve oyunun için renkli bir ekran. Cebinde, bileğinde, çantanda.</p>
         <div class="sira">
           <a class="dugme" href="#ekranlar">Ekranları gör</a>
-          <a class="dugme acik" href={u('/topluluk')}>Topluluk</a>
+          <a class="dugme acik" href={u('/oyunlar')}>Oyunlara bak</a>
         </div>
         <p class="imza">Bağımsız, tek kişilik bir proje. Reklam yok, takip yok.</p>
       </div>
-      <div class="yer giris-yer" data-yer="giris" data-dy="-22" data-dx="6" data-ekran="lav" data-sarkac>
+      <div class="yer giris-yer" data-yer="giris" data-dy="-22" data-dx="6" data-ekran="pitir-mutlu" data-sarkac>
         <Cihaz id="lav" ad="Lav lambası" boyut={250} tembel={false} />
-        <Etiket metin="128 × 128 piksel ◆ Wi-Fi ◆ internetsiz ◆ cepte ◆ " sinif="giris-etiket" />
+        <Etiket metin="240 × 280 ekran ◆ Wi-Fi ◆ internetsiz ◆ cepte ◆ " sinif="giris-etiket" />
       </div>
     </div>
     <p class="ipucu" aria-hidden="true">tut ve salla</p>
   </section>
 
-  <!-- 2. Düşüş: Kıpır takla atar, kelimeler uçar -->
-  <section class="dusus" id="dusus" data-dusus>
-    <div class="yapis">
-      <h2 class="dusus-baslik">Ne istersen onu gösterir.</h2>
-      <div class="kelimeler" aria-hidden="true">
-        {ucan.map((k, i) => <span style={`--i:${i}`}>{k}</span>)}
-      </div>
-      <div class="yer dusus-yer" data-yer="dusus" data-dy="0" data-dx="10" data-ekran="akvaryum">
-        <Cihaz id="akvaryum" ad="Akvaryum" boyut={220} />
-      </div>
+  <!-- 2. Telefonla tanışma: bağlanma senaryosu -->
+  <section class="tanis" id="baglan">
+    <div class="kap">
+      <h2>Telefonunla tanışması bir dakika.</h2>
+      <ol class="adimlar-t">
+        <li><b>Aç.</b><span>Yan tuşa bas; Pıtır gözlerini açar ve ekranda bir QR belirir.</span></li>
+        <li><b>Uygulamayı kur, okut.</b><span>Kıpır uygulaması QR'ı okur ve onu bulur: kendi Wi-Fi'ı, evinin ağı ya da telefonunun hotspot'u. Bulut hesabı yok.</span></li>
+        <li><b>İlk fotoğrafını gönder.</b><span>Seç, kırp, renklerini ayarla; birkaç saniyede Kıpır'ın 240x280 ekranında.</span></li>
+      </ol>
+      <p class="not">Uygulama şimdilik Android'de. Kıpır bir kez eşleşince sonraki sefer kendisi bağlanır.</p>
+    </div>
+  </section>
+
+  <!-- 2b. Neler yapar -->
+  <section class="ozellik" id="ozellikler">
+    <div class="kap">
+      <h2>Neler yapar?</h2>
+      <ul class="ozellikler">
+        <li><b>Galeri</b><span>Fotoğraf, GIF ve kısa video. Uygulama kırpar, sıkıştırır, gönderir.</span></li>
+        <li><b>Müzik</b><span>Spotify'da çalan şarkının kapağı, ritmi ve ilerlemesi ekranında.</span></li>
+        <li><b>Ekran paylaşımı</b><span>Telefonunun ekranını canlı olarak Kıpır'a yansıt.</span></li>
+        <li><b>Saat</b><span>Kordonla bilekte; kadranı uygulamadan seç, ibreleri Kıpır çevirir.</span></li>
+        <li><b>Oyunlar</b><span>Gövde kayar, tuşlar çıkar. Atölye'den yeni oyunlar tek dokunuşla gelir.</span></li>
+        <li><b>Pıtır</b><span>İçinde yaşayan robot: besle, oyna, uyut, büyüt.</span></li>
+      </ul>
     </div>
   </section>
 
@@ -214,6 +229,23 @@ const ilk = karusel[0];
   }
   .kelimeler span { color: var(--murekkep); }
   .kelimeler span:nth-child(even) { color: var(--ahududu); }
+
+
+  /* tanış + özellikler */
+  .tanis { background: var(--seftali); padding: 110px 0 90px; position: relative; z-index: 2; }
+  .tanis h2, .ozellik h2 { font-size: var(--b1); margin-bottom: 28px; max-width: 16ch; }
+  .adimlar-t { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; counter-reset: a; }
+  .adimlar-t li { background: var(--kagit); border-radius: var(--r2); padding: 26px 24px; display: grid; gap: 8px; }
+  .adimlar-t li::before { counter-increment: a; content: counter(a); font: 700 44px/1 var(--baslik); color: var(--mandalina); }
+  .adimlar-t b { font: 600 24px/1.1 var(--baslik); }
+  .ozellik { background: var(--krem); padding: 100px 0; position: relative; z-index: 2; }
+  .ozellikler { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ozellikler li { border-radius: var(--r2); padding: 24px; display: grid; gap: 8px; background: var(--gunes); }
+  .ozellikler li:nth-child(2) { background: var(--seftali); } .ozellikler li:nth-child(3) { background: var(--mandalina); }
+  .ozellikler li:nth-child(4) { background: var(--kagit); } .ozellikler li:nth-child(5) { background: var(--ahududu); color: var(--krem); }
+  .ozellikler li:nth-child(6) { background: var(--erik); color: var(--krem); }
+  .ozellikler b { font: 650 28px/1 var(--baslik); }
+  @media (max-width: 860px) { .adimlar-t, .ozellikler { grid-template-columns: minmax(0, 1fr); } }
 
   /* 3 ekranlar */
   .ekranlar { background: var(--kz); padding: 96px 0 80px; transition: background-color 0.6s var(--yay), color 0.4s; min-height: 100vh; }

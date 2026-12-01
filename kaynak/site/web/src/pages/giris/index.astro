@@ -9,12 +9,12 @@ import { TAKMA_AD } from '../../../../sunucu/src/kurallar';
 const canli = !!import.meta.env.PUBLIC_API;
 const kapali = !canli;
 ---
-<Taban baslik="Giriş" aciklama="Kıpır Atölye'sine gir: oy ver, abone ol, yorum yaz, işini yükle. Gezmek için hesap gerekmez.">
+<Taban baslik="Katıl" aciklama="Kıpır topluluğuna katıl: oy ver, abone ol, yorum yaz, işini yükle. Gezmek için hesap gerekmez.">
 <Duyuru kisa />
 <main class="giris-sayfa" data-giris>
   <div class="kap duzen">
     <section class="sol" aria-labelledby="giris-baslik">
-      <h1 id="giris-baslik">Atölye'ye gir</h1>
+      <h1 id="giris-baslik">Kıpır'a katıl</h1>
       <p class="giris">Oy vermek, abone olmak, yorum yazmak ve iş yüklemek için. Gezmek ve Kıpır'ına göndermek için hesap gerekmez.</p>
 
       <div class="adim" data-adim="giris">
@@ -39,7 +39,7 @@ const kapali = !canli;
             <label class="alan" data-kod-alan hidden>E-postana gelen 6 haneli kod
               <input type="text" name="kod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" />
             </label>
-            <button type="submit" class="dugme" data-eposta-dugme>{kapali ? 'Giriş sunucu kurulunca açılacak' : 'Kod gönder'}</button>
+            <button type="submit" class="dugme" data-eposta-dugme>{kapali ? 'Giriş henüz kapalı' : 'Kod gönder'}</button>
           </fieldset>
         </form>
         <p class="durum" role="status" data-durum>{kapali ? 'Şu an hiçbir hesap yok ve giriş kapalı. Açılınca bu sayfa çalışır.' : ''}</p>

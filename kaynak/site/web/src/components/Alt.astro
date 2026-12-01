@@ -1,8 +1,9 @@
 ---
 import { AYAR, u, sayfaVar } from '../veri/ayar';
+const var_ = (l: [string, string][]) => l.filter(([, y]) => sayfaVar(y));
 const kolonlar = [
-  { ad: 'Kıpır', baglar: [['Ekranları keşfet', '/kesfet'], ['Yardım', '/yardim']] },
-  { ad: 'Topluluk', baglar: [...([['Atölye', '/atolye'], ['Rütbeler', '/rank'], ['Giriş', '/giris']] as [string, string][]).filter(([, y]) => sayfaVar(y)), ['Topluluk', '/topluluk'], ['Paylaş', '/paylas'], ['Topluluk kuralları', '/kurallar'], ['Güvenlik ve denetim', '/guvenlik']] },
+  { ad: 'Kıpır', baglar: var_([['Oyunlar', '/oyunlar'], ['Kütüphanem', '/kutuphanem'], ['Yayınlar', '/yayinlar'], ['Yardım', '/yardim']]) },
+  { ad: 'Topluluk', baglar: var_([['Topluluk ana sayfası', '/topluluk'], ['Atölye', '/atolye'], ['Tartışmalar', '/tartismalar'], ['Rütbeler', '/rank'], ['Topluluk kuralları', '/kurallar'], ['Güvenlik ve denetim', '/guvenlik']]) },
   { ad: 'Yasal', baglar: [['Gizlilik (KVKK)', '/gizlilik'], ['Kullanım koşulları', '/kosullar'], ['İçerik bildir', '/bildir'], ['Künye ve iletişim', '/kunye']] },
 ];
 ---

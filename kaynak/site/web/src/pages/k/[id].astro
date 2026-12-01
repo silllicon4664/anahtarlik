@@ -3,7 +3,7 @@ import Taban from '../../layouts/Taban.astro';
 import Cihaz from '../../components/Cihaz.astro';
 import OgeKart from '../../components/OgeKart.astro';
 import veri from '../../veri/ogeler.json';
-import { u } from '../../veri/ayar';
+import { u, sayfaVar } from '../../veri/ayar';
 
 export function getStaticPaths() {
   return veri.ogeler.map((o, sira) => ({ params: { id: o.id }, props: { o, sira } }));
@@ -13,7 +13,7 @@ type Oge = (typeof veri.ogeler)[number];
 const { o, sira } = Astro.props as { o: Oge; sira: number };
 
 const hazir = o.durum === 'yayinda';
-const turAd = o.tur === 'saat' ? 'saat' : 'canlı ekran';
+const turAd = o.tur === 'saat' ? 'saat' : /tuş/i.test(o.kontrol ?? '') ? 'oyun' : 'canlı ekran';
 const kontrol = o.kontrol ? o.kontrol.toLocaleLowerCase('tr') : '';
 const ozet = hazir
   ? `Bu bir ${turAd}${kontrol ? `, ${kontrol}` : ''} ve uygulamada hazır.`
@@ -27,7 +27,7 @@ const benzerler = veri.ogeler.filter((b) => b.tur === o.tur && b.id !== o.id).sl
 <main class="oge">
   <div class="kap">
     <nav class="iz" aria-label="Konum">
-      <a href={u('/kesfet')}>Keşfet</a>
+      <a href={u('/oyunlar')}>Oyunlar</a>
       <span aria-hidden="true">›</span>
       <span aria-current="page">{o.ad}</span>
     </nav>
@@ -44,6 +44,9 @@ const benzerler = veri.ogeler.filter((b) => b.tur === o.tur && b.id !== o.id).sl
           <p class="kutu">Kıpır'ına göndermek için: uygulamada <b>Oyunlar → {o.ad} → Kıpır'a gönder</b>.</p>
         ) : (
           <p class="kutu">Kartta denenmesi bitince uygulamanın kataloğuna eklenecek.</p>
+        )}
+        {sayfaVar('/atolye') && (
+          <p class="atolye-bag">Oy vermek, yorum yazmak ya da koleksiyonuna eklemek için: <a href={u(`/atolye/${o.id}`)}>Atölye'deki sayfası</a>.</p>
         )}
         <p class="bildir">Bu sayfada uygunsuz bir şey mi gördün? <a href={u('/bildir')}>Bildir</a>.</p>
       </div>
@@ -79,6 +82,7 @@ const benzerler = veri.ogeler.filter((b) => b.tur === o.tur && b.id !== o.id).sl
   .aciklama { font-size: 20px; max-width: 46ch; }
   .ozet { max-width: 46ch; }
   .kutu { max-width: 46ch; }
+  .atolye-bag { max-width: 46ch; }
   .bildir { margin: 0; }
 
   .benzer { padding: 0 0 clamp(64px, 9vw, 112px); }

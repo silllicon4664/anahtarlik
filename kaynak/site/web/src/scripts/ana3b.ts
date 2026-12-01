@@ -5,7 +5,8 @@ import { Color, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Perspecti
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Anahtarlik, rendererKur, SARKAC_Y, TOPLAM_BOY, varliklariYukle, Yay } from './anahtarlik3b';
+import { rendererKur, Yay } from './anahtarlik3b';
+import { KipirV4, kipirYukle, SARKAC_Y, TOPLAM_BOY } from './kipir4';
 
 const DERECE = Math.PI / 180;
 const KAMERA_Z = 300;
@@ -17,11 +18,11 @@ type Yer = { el: HTMLElement; bolum: HTMLElement; dy: number; dx: number; sarkac
 export async function baslat() {
   const tuval = document.getElementById('sahne') as HTMLCanvasElement | null;
   if (!tuval) return;
-  const geo = await varliklariYukle();
+  const geo = await kipirYukle();
   const { renderer, scene } = rendererKur(tuval);
   const kamera = new PerspectiveCamera(FOV, 1, 10, 2000);
   kamera.position.set(0, 0, KAMERA_Z);
-  const a = new Anahtarlik(geo);
+  const a = new KipirV4(geo);
   scene.add(a.kok);
 
   // ---- ölçü: ekran pikseli -> dünya birimi (z=0 düzleminde)
@@ -147,7 +148,7 @@ export async function baslat() {
 
     const s = (hp * wpp * 0.88) / TOPLAM_BOY;
     px.hedef = (cx - w / 2) * wpp;
-    py.hedef = -(cy - h / 2) * wpp - 8.5 * s;
+    py.hedef = -(cy - h / 2) * wpp - 3 * s;
     ol.hedef = s;
 
     const girisAgirlik = (A.sarkac ? 1 - te : 0) + (B.sarkac ? te : 0);
@@ -173,7 +174,7 @@ export async function baslat() {
       teta += tetaH * dt;
     }
     a.sarkac.rotation.z = teta;
-    a.adim(simdi, dt, tetaH * 0.1);
+    a.adim(simdi, dt);
 
     // pikseller: girişte görünür, aşağı kaydırınca söner
     const gorunurluk = MathUtils.clamp(1 - scrollY / (h * 0.85), 0, 1);

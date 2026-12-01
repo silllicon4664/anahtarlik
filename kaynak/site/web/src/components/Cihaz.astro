@@ -1,31 +1,57 @@
 ---
-// 2B Kıpır: gerçek ekran GIF'i kasa çerçevesinde. JS yokken, hareket azaltmada ve kartlarda bu görünür.
+// 2B Kıpır (v4): 240x280 dikey ekran, anten halkası, sağda iki yan tuş, ön yüzde tuş yok.
+// Ekran gerçek oyun çıktısının 240x280 şeridinden (medya/serit240, 8x5 kare, 10 fps) oynar.
+// JS yokken, hareket azaltmada ve kartlarda bu görünür; hareket azaltmada ilk kare durur.
 import { u } from '../veri/ayar';
 interface Props { id: string; ad: string; boyut?: number; tembel?: boolean }
 const { id, ad, boyut = 220, tembel = true } = Astro.props;
+// serit240/serit.json'daki 8x5 şeritler. Listede olmayan ekran eski GIF'e düşer.
+const SERIT = new Set(['akvaryum', 'dama', 'diyalog', 'hayat', 'karinca', 'kum', 'labirent', 'lav', 'mantar', 'muzik', 'pinpon', 'saat', 'sarkac', 'tugla', 'yilan', 'sehir', 'pitir']);
+const serit = SERIT.has(id);
+const alt = `${ad}: Kıpır'ın 240x280 ekranındaki gerçek görüntü`;
 ---
 <span class="cihaz" style={`--boy:${boyut}px`}>
   <i class="halka" aria-hidden="true"></i>
-  <span class="ekr"><img src={u(`/medya/oyun/${id}.gif`)} alt={`${ad}: Kıpır'ın ekranındaki gerçek görüntü`} width="256" height="256" loading={tembel ? 'lazy' : 'eager'} decoding="async" /></span>
-  <i class="anahtar" aria-hidden="true"></i>
+  <i class="tus t1" aria-hidden="true"></i>
+  <i class="tus t2" aria-hidden="true"></i>
+  <span class="ekr">
+    {serit ? (
+      <span class="kay"><img class="serit" src={u(`/medya/serit240/${id}.png`)} alt={alt} width="1920" height="1400" loading={tembel ? 'lazy' : 'eager'} decoding="async" /></span>
+    ) : (
+      <img class="gif" src={u(`/medya/oyun/${id}.gif`)} alt={alt} width="256" height="256" loading={tembel ? 'lazy' : 'eager'} decoding="async" />
+    )}
+  </span>
 </span>
 
 <style>
   .cihaz {
     --boy: 220px;
     position: relative; display: inline-block; width: var(--boy); isolation: isolate;
-    padding: calc(var(--boy) * 0.09) calc(var(--boy) * 0.09) calc(var(--boy) * 0.42);
-    background: var(--kasa); border-radius: calc(var(--boy) * 0.12);
+    padding: calc(var(--boy) * 0.075) calc(var(--boy) * 0.075) calc(var(--boy) * 0.11);
+    background: var(--kasa); border-radius: calc(var(--boy) * 0.16);
     box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -6px 12px rgb(0 0 0 / 0.18), 0 22px 40px -18px rgb(59 21 48 / 0.55);
   }
   .halka {
-    position: absolute; left: 50%; top: calc(var(--boy) * -0.16); width: calc(var(--boy) * 0.18); aspect-ratio: 1; translate: -50% 0;
-    border-radius: 50%; border: calc(var(--boy) * 0.035) solid #cfc6ba; z-index: -1;
+    position: absolute; left: 50%; top: calc(var(--boy) * -0.13); width: calc(var(--boy) * 0.15); aspect-ratio: 1; translate: -50% 0;
+    border-radius: 50%; border: calc(var(--boy) * 0.03) solid var(--kasa); z-index: -1; filter: brightness(0.8);
   }
-  .ekr { display: block; background: var(--ekran); border-radius: calc(var(--boy) * 0.03); overflow: hidden; padding: 4%; }
-  .ekr img { width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
-  .anahtar {
-    position: absolute; right: 14%; bottom: 12%; width: 16%; height: 7%; border-radius: 4px;
-    background: rgb(0 0 0 / 0.18); box-shadow: 0 calc(var(--boy) * -0.1) 0 rgb(0 0 0 / 0.18);
+  .tus {
+    position: absolute; right: calc(var(--boy) * -0.022); width: calc(var(--boy) * 0.03); height: calc(var(--boy) * 0.13);
+    border-radius: 0 3px 3px 0; background: var(--kasa); filter: brightness(0.78); z-index: -1;
+  }
+  .t1 { top: 26%; }
+  .t2 { top: 44%; }
+  .ekr {
+    position: relative; display: block; aspect-ratio: 240 / 280; overflow: hidden;
+    background: var(--ekran); border-radius: calc(var(--boy) * 0.05);
+  }
+  .gif { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+  /* Şerit: satır (y) 5 adımda, sütun (x) 8 adımda; ikisi ayrı öğede, ikisi de transform */
+  .kay { position: absolute; inset: 0 auto auto 0; width: 800%; animation: satir 4s steps(5) infinite; }
+  .serit { display: block; width: 100%; height: auto; image-rendering: pixelated; animation: sutun 0.8s steps(8) infinite; }
+  @keyframes satir { to { transform: translateY(-100%); } }
+  @keyframes sutun { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .kay, .serit { animation: none; }
   }
 </style>

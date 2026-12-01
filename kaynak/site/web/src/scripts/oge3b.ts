@@ -1,12 +1,13 @@
 // Öğe sayfası: [data-sahne-oge] içindeki 2B cihazı, aynı ekranı oynatan 3B anahtarlığa yükseltir.
 // Sürükleyerek çevrilir, halkasından hafifçe sallanır. Hareket azaltma / WebGL yok: 2B cihaz kalır.
 import { MathUtils, PerspectiveCamera } from 'three';
-import { Anahtarlik, hareketAz, rendererKur, TOPLAM_BOY, varliklariYukle, webglVar, Yay } from './anahtarlik3b';
+import { hareketAz, rendererKur, webglVar, Yay } from './anahtarlik3b';
+import { KipirV4, kipirYukle, TOPLAM_BOY } from './kipir4';
 
 export async function kur() {
   const kap = document.querySelector<HTMLElement>('[data-sahne-oge]');
   if (!kap || hareketAz() || !webglVar()) return;
-  const geo = await varliklariYukle();
+  const geo = await kipirYukle();
   const tuval = document.createElement('canvas');
   tuval.className = 'oge-tuval';
   tuval.setAttribute('aria-hidden', 'true');
@@ -14,7 +15,7 @@ export async function kur() {
   const { renderer, scene } = rendererKur(tuval);
   const kamera = new PerspectiveCamera(28, 1, 10, 2000);
   kamera.position.z = 260;
-  const a = new Anahtarlik(geo);
+  const a = new KipirV4(geo);
   scene.add(a.kok);
   await a.ekran(kap.dataset.ekran || 'lav');
 
@@ -24,9 +25,9 @@ export async function kur() {
     kamera.aspect = w / h;
     kamera.updateProjectionMatrix();
     const gorunen = 2 * 260 * Math.tan(14 * Math.PI / 180);
-    const s = Math.min(gorunen * 0.82 / TOPLAM_BOY, (gorunen * kamera.aspect * 0.8) / 50);
+    const s = Math.min(gorunen * 0.82 / TOPLAM_BOY, (gorunen * kamera.aspect * 0.8) / 46);
     a.kok.scale.setScalar(s);
-    a.kok.position.y = -8.5 * s;
+    a.kok.position.y = -3 * s;
   };
   new ResizeObserver(boyutla).observe(kap);
   boyutla();
@@ -61,7 +62,7 @@ export async function kur() {
     const ivme = -16 * Math.sin(teta) - 1.1 * tetaH - yaw.h * 0.6 + Math.sin(simdi / 1500) * 0.5;
     tetaH += ivme * dt; teta += tetaH * dt;
     a.sarkac.rotation.z = teta * 0.6;
-    a.adim(simdi, dt, tetaH * 0.1);
+    a.adim(simdi, dt);
     renderer.render(scene, kamera);
   };
   requestAnimationFrame(dongu);

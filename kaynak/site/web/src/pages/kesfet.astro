@@ -1,74 +1,19 @@
 ---
-import Taban from '../layouts/Taban.astro';
-import OgeKart from '../components/OgeKart.astro';
-import veri from '../veri/ogeler.json';
+// Eski adres. Keşfet ile Oyunlar aynı kataloğu gösteriyordu; tek adres /oyunlar. Kalıcı yönlendirme (statik site: meta refresh + canonical).
 import { u } from '../veri/ayar';
-
-const yayinda = veri.ogeler.filter((o) => o.durum === 'yayinda');
-const yakinda = veri.ogeler.filter((o) => o.durum !== 'yayinda');
-// Kart renkleri sırayla döner. "yakında" etiketi küçük ve ahududu renkli; okunur kalsın diye yoldakiler açık zeminde.
-const renkHazir = ['gunes', 'seftali', 'kagit'];
-const renkYolda = ['kagit', 'krem'];
+const hedef = u('/oyunlar');
 ---
-<Taban baslik="Keşfet" aciklama="Kıpır'da çalışan canlı ekranlar ve saat: uygulamadan hemen kurulabilenler ve yolda olanlar.">
-<main class="kesfet">
-  <section class="bant bas">
-    <div class="kap">
-      <h1>Keşfet</h1>
-      <p class="giris">Kıpır'ın ekranında kendi kendine akan canlı ekranlar ve saat; birine dokun, yakından bak.</p>
-    </div>
-  </section>
-
-  <section class="bant" aria-labelledby="hazir">
-    <div class="kap">
-      <h2 id="hazir">Uygulamadan hemen kurulabilenler</h2>
-      <ul class="izgara">
-        {yayinda.map((o, i) => <li><OgeKart oge={o} renk={renkHazir[i % renkHazir.length]} /></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="bant yolda" aria-labelledby="yolda">
-    <div class="kap">
-      <h2 id="yolda">Yolda olanlar</h2>
-      <p class="aciklama">Kartta deneniyorlar. Denemesi biten uygulamanın kataloğuna eklenir.</p>
-      <ul class="izgara">
-        {yakinda.map((o, i) => <li><OgeKart oge={o} renk={renkYolda[i % renkYolda.length]} /></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="bant topluluk" aria-labelledby="topluluktan">
-    <div class="kap">
-      <h2 id="topluluktan">Topluluktan</h2>
-      <p class="bos">Henüz paylaşılan eser yok. <a href={u('/paylas')}>İlk sen ol.</a></p>
-    </div>
-  </section>
-</main>
-</Taban>
-
-<style>
-  .bant { padding: clamp(40px, 6vw, 80px) 0; }
-  .bas { padding: clamp(24px, 4vw, 56px) 0 8px; }
-  h1 { font-size: clamp(48px, 6vw, 80px); line-height: 0.86; letter-spacing: -0.04em; margin-bottom: 18px; }
-  .giris { color: var(--murekkep); margin: 0; }
-  h2 { margin-bottom: 28px; }
-  .aciklama { margin: -12px 0 28px; max-width: 56ch; }
-
-  .izgara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
-  .izgara > li { display: grid; }
-  /* Kart kendi düz rengini taşır; cihaz halkası kartın zemininin üstünde görünsün */
-  .izgara :global(.kart) { isolation: isolate; }
-
-  .yolda { background: var(--gunes); }
-  .topluluk { background: var(--seftali); padding-bottom: clamp(64px, 9vw, 120px); }
-  .bos { font: 600 var(--b3)/1.2 var(--baslik); margin: 0; max-width: 24ch; }
-
-  @media (max-width: 560px) {
-    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    /* Kart cihazı 150 px sabit; iki sütunda sığsın */
-    .izgara :global(.cihaz) { --boy: 112px !important; }
-    .izgara :global(.sahne) { padding: 30px 8px 16px; }
-    .izgara :global(.yazi) { padding: 0 14px 16px; }
-  }
-</style>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oyunlar | Kıpır</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={new URL(hedef, Astro.site).href} />
+  <meta http-equiv="refresh" content={`0; url=${hedef}`} />
+</head>
+<body>
+  <p>Bu sayfa taşındı: <a href={hedef}>Oyunlar</a></p>
+</body>
+</html>

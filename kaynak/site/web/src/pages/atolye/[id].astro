@@ -1,18 +1,23 @@
 ---
-// /atolye/<id>/: resmî işler derlemede basılır. Topluluk işleri /atolye/is/?id= (sunucu açıkken).
-import Taban from '../../layouts/Taban.astro';
-import Duyuru from '../../components/atolye/Duyuru.astro';
-import IsSayfa from '../../components/atolye/IsSayfa.astro';
-import { ISLER, YAZARLAR, RESMI, type AtolyeIs } from '../../veri/atolye';
-
+// Resmî oyunların tek sayfası Oyunlar'dadır (/k/<id>); Atölye yalnız topluluk işleri içindir (kullanıcı kararı 01.12).
+// Bu adres kalıcı olarak oraya yönlenir (statik site: meta refresh + canonical). Topluluk işleri: /atolye/is/?id=
+import { u } from '../../veri/ayar';
+import { ISLER } from '../../veri/atolye';
 export function getStaticPaths() {
-  // 'is' ve 'yukle' bu klasörde sayfa adı; resmî iş kimliği olamaz
-  return ISLER.filter((i) => i.id !== 'is' && i.id !== 'yukle').map((is) => ({ params: { id: is.id }, props: { is } }));
+  return ISLER.filter((i) => i.id !== 'is' && i.id !== 'yukle').map((is) => ({ params: { id: is.id } }));
 }
-const { is } = Astro.props as { is: AtolyeIs };
-const yazar = YAZARLAR[is.yazar] ?? RESMI;
+const { id } = Astro.params;
+const hedef = u(`/k/${id}`);
 ---
-<Taban baslik={`${is.baslik}: Atölye`} aciklama={`${is.alt}. ${yazar.gorunen} yaptı; Kıpır'ına gönderebilirsin.`}>
-  <Duyuru kisa />
-  <IsSayfa is={is} yazar={yazar} />
-</Taban>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kıpır</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={hedef} />
+  <meta http-equiv="refresh" content={`0; url=${hedef}`} />
+</head>
+<body><p>Bu oyunun sayfası taşındı: <a href={hedef}>buradan devam et</a>.</p></body>
+</html>

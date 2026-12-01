@@ -196,7 +196,7 @@ const koleksiyonlar = yazar.resmi
     const durumSatiri = kok.querySelector<HTMLElement>('[data-durum-satiri]');
     const abone = kok.querySelector<HTMLButtonElement>('[data-profil-abone]');
     if (!canli) {
-      abone?.addEventListener('click', () => mesajYaz(durumSatiri, 'Abone olmak için giriş gerekiyor. Giriş sunucu kurulunca açılacak.'));
+      abone?.addEventListener('click', () => mesajYaz(durumSatiri, 'Abone olmak için giriş gerekiyor. Hesaplar henüz açılmadı.'));
       return;
     }
     const ad = kok.dataset.dinamik ? new URLSearchParams(location.search).get('ad') ?? '' : kok.dataset.profilAd ?? '';

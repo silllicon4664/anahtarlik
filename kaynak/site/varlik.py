@@ -60,6 +60,32 @@ def seritler():
     (cikti / "serit.json").write_text(json.dumps(ust, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def seritler240():
+    """240x280 (resmi ekran) şeritleri: 128'lik oyunlar ortalanır (240x240, üst/alt koyu bant); Pıtır yüzü yerel 240x280."""
+    cikti = MEDYA / "serit240"
+    if cikti.exists():
+        shutil.rmtree(cikti)
+    cikti.mkdir(parents=True)
+    ust = {}
+    for gif in sorted((MEDYA / "oyun").glob("*.gif")):
+        hedef = cikti / f"{gif.stem}.png"
+        filtre = "fps=10,scale=240:240:flags=neighbor,pad=240:280:0:20:color=0x120d0a,tile=8x5"
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(gif), "-vf", filtre, "-frames:v", "1",
+                            "-compression_level", "9", str(hedef)], capture_output=True, text=True)
+        if r.returncode == 0:
+            ust[gif.stem] = {"kare": 40, "sutun": 8, "satir": 5, "fps": 10}
+    yuz = MEDYA / "pitir" / "yuz"
+    for hal in ("mutlu", "heyecanli", "sevgiDolu", "uykulu"):
+        if (yuz / f"{hal}_1.png").exists():
+            r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(yuz / f"{hal}_%d.png"), "-vf", "tile=8x1",
+                                "-frames:v", "1", str(cikti / f"pitir-{hal}.png")], capture_output=True, text=True)
+            if r.returncode == 0:
+                ust[f"pitir-{hal}"] = {"kare": 8, "sutun": 8, "satir": 1, "fps": 7}
+    (cikti / "serit.json").write_text(json.dumps(ust, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("serit240:", len(ust), "adet,", sum(f.stat().st_size for f in cikti.glob("*.png")) // 1024, "KB")
+
+
 if __name__ == "__main__":
     model()
     seritler()
+    seritler240()
